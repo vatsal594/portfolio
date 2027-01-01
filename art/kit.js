@@ -98,6 +98,9 @@ export function light() {
   room.dispose();
 }
 
+// The table tennis game gets the graphics chip to itself.
+const busy = () => document.documentElement.classList.contains('gaming');
+
 // A stage draws only while it is on screen, the tab is open and something is moving.
 export function stage(host, {fov = 30, shadow = 0} = {}) {
   const scene = new Scene(), camera = new PerspectiveCamera(fov, 1, .1, 120);
@@ -142,7 +145,7 @@ export function stage(host, {fov = 30, shadow = 0} = {}) {
     pen.drawImage(engine.domElement, 0, tallEdge - h, w, h, 0, 0, w, h);
   }
   function tick(now) {
-    if (!visible || document.hidden || !engine || !view.width) { looping = false; return; }
+    if (busy() || !visible || document.hidden || !engine || !view.width) { looping = false; return; }
     const gap = now - last;
     last = now;
     // Trade sharpness for smoothness when this device falls behind.
@@ -157,7 +160,7 @@ export function stage(host, {fov = 30, shadow = 0} = {}) {
     else looping = false;
   }
   function wake() {
-    if (looping || !visible || document.hidden) return;
+    if (looping || busy() || !visible || document.hidden) return;
     looping = true;
     count = 0;
     last = performance.now();
@@ -170,6 +173,7 @@ export function stage(host, {fov = 30, shadow = 0} = {}) {
     new ResizeObserver(size).observe(host);
     new IntersectionObserver(all => { visible = all.at(-1).isIntersecting; wake(); }).observe(host);
     document.addEventListener('visibilitychange', wake);
+    addEventListener('game-over', wake);
     host.classList.add('drawn');
   };
   return view;

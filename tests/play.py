@@ -1,4 +1,5 @@
 """Check the table tennis game, desk tour and theme change in a WebGL browser."""
+import re
 import shutil
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -86,7 +87,7 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(Handler, directory=str(site)))
             expect(words).to_contain_text('ResellerClub', timeout=10000)
             expect(swap).to_be_visible()
             page.locator('.theme').click()
-            expect(page.locator('html')).to_have_class('ready night')
+            expect(page.locator('html')).to_have_class(re.compile(r'\bnight\b'))
             page.close()
             print('Touch' if mobile else 'Mouse', 'play passed')
         assert not errors, errors

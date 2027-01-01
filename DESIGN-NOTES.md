@@ -64,3 +64,9 @@ Every scene shares one graphics engine and stops drawing when it is off screen o
 - The covers keep their meaning in 3D. Registrations stay flat on the chart while visits rise, which is the point of that case study.
 - The city shows where I live instead of saying it again. It follows Mumbai time, and the slider lets visitors see the other hours.
 - The first version made loading slower. Simpler shapes and building in small steps brought the longest build step down from 1.5 seconds to 0.3 with the processor slowed four times.
+
+## Calmer toys
+
+- The falling pile of keys looked messy once it landed. The keys now float in rows, scatter when shaken and return to their places. This needs no physics library, so cannon-es is gone.
+- The court follows real pickleball proportions: 22 feet a side, with the last 7 feet before the net as the kitchen.
+- Other 3D scenes pause while the table tennis game is open.

@@ -177,7 +177,7 @@ export async function mumbai(host, panel) {
     const time = [minutes / 60, minutes % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':');
     text.textContent = time;
     slider.setAttribute('aria-valuetext', time);
-    say.textContent = live ? 'Right now in Mumbai' : 'Mumbai at';
+    say.textContent = live ? 'Mumbai now' : 'Mumbai';
     reset.hidden = live;
     view.wake();
   };
@@ -210,7 +210,7 @@ export async function mumbai(host, panel) {
     if (!calm.matches) time += dt;
     lean.x += (lean.to - lean.x) * Math.min(1, dt * 4);
     camera.position.set(view.at + lean.x * 3.4, 5.1, view.far);
-    camera.lookAt(view.at + lean.x * .6, view.camera.aspect < 1.5 ? 1.5 : 2.75, -2);
+    camera.lookAt(view.at + lean.x * .6, view.camera.aspect < 1.5 ? 2 : 2.75, -2);
     for (const c of cars) {
       if (!calm.matches) c.car.position.x += c.speed * dt;
       if (Math.abs(c.car.position.x) > 17) c.car.position.x = -17 * Math.sign(c.speed);

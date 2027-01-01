@@ -366,15 +366,7 @@ dialog .screenshot img{max-height:200px;object-fit:cover;object-position:0 0}
 #about h2{font-size:clamp(24px,2vw,34px);grid-column:1/-1}
 #about .statement{grid-column:1/-1;color:var(--ink);font-size:clamp(31px,4.5vw,70px);line-height:1.13;font-weight:700;letter-spacing:-.055em;max-width:19em;margin:18px 0 clamp(28px,4vw,60px);text-wrap:balance}
 #about .cv{margin-top:0}
-.offtime{display:grid;grid-template-columns:1fr 1fr;position:relative;background:#5546ad;color:#fff;border-radius:26px;padding:clamp(14px,1.6vw,24px)}
-.end{position:relative;border:3px solid #ffffffd9;padding:clamp(24px,4vw,60px);min-height:clamp(330px,31vw,460px);display:flex;flex-direction:column;justify-content:end;align-items:flex-start}
-.end+.end{border-left:0}
-.end:first-child::after{content:"";position:absolute;z-index:1;right:-4px;top:-22px;bottom:-22px;width:6px;border-radius:4px;background:var(--ink)}
-.night .end:first-child::after{background:#fff}
-.end h2{margin-bottom:auto}
-.end p{display:flex;align-items:center;gap:14px;font-size:clamp(18px,1.45vw,23px);line-height:1.5;letter-spacing:-.025em;margin-top:16px;max-width:24em}
 .end p .icon{flex:none;box-sizing:content-box;padding:10px;border-radius:12px;background:#ffffff24}
-.bat{width:clamp(120px,13vw,190px);margin:0 0 auto auto;overflow:visible}
 .play{margin-top:20px;min-height:50px;padding:0 24px;border-radius:30px;background:#fff;color:#242135;font-weight:740;letter-spacing:-.025em}
 .play:hover{background:#ffdecc}.play[hidden]{display:none}
 .offtime .game{grid-column:1/-1;margin-top:clamp(14px,1.6vw,24px);color:var(--ink)}
@@ -393,10 +385,6 @@ footer::before{top:-1px}
 @media(max-width:780px){
  .also{display:block;border-radius:20px;padding:clamp(18px,5vw,34px)}.also p{margin-top:14px;max-width:50ch}.booking{max-width:none;margin-top:16px;padding:18px}
  #about{display:block}#about .cv{margin-bottom:12px}
- .offtime{grid-template-columns:1fr;border-radius:20px}.end{min-height:0;padding:24px 20px}
- .end+.end{border-left:3px solid #ffffffd9;border-top:0;padding-top:34px}
- .end:first-child::after{inset:auto -22px -4px;width:auto;height:6px}
- .end h2{margin-bottom:22px}.bat{width:104px;margin:0 0 4px}
  #contact{display:block;margin-top:56px;padding-top:54px}#contact p{margin-top:18px}
  #contact h2{font-size:clamp(58px,17vw,100px)}
  .goodbye{width:min(109%,535px);margin:22px auto 0;left:-4%}
@@ -453,7 +441,7 @@ html:not(.ready) header{position:relative;top:0}
 .pile canvas{touch-action:pan-y}
 .blurb{position:relative;pointer-events:none;padding:clamp(34px,4.4vw,66px) clamp(24px,5.6vw,92px);display:grid;grid-template-columns:1.5fr 1fr;gap:12px 6vw;align-items:start}
 .blurb h2{font-size:clamp(40px,5.4vw,84px);line-height:1;letter-spacing:-.06em;font-weight:780;max-width:11em;text-wrap:balance;grid-row:span 2}
-.blurb p{font-size:clamp(17px,1.4vw,21px);font-weight:620;letter-spacing:-.025em;max-width:22em;padding-top:10px}
+.blurb p{text-wrap:balance;font-size:clamp(17px,1.4vw,21px);font-weight:620;letter-spacing:-.025em;max-width:22em;padding-top:10px}
 .try{display:none}.domains:has(.drawn) .try{display:inline}
 .shake{pointer-events:auto;justify-self:start;min-height:46px;padding:0 22px;border-radius:40px;background:#242135;color:#fff;font-weight:700;font-size:15px;letter-spacing:-.02em;transition:transform .2s,box-shadow .2s}
 .shake:hover{transform:translateY(-3px);box-shadow:0 6px 0 #fff}
@@ -481,12 +469,6 @@ html:not(.ready) header{position:relative;top:0}
 
 .riding .buddy{opacity:0;visibility:hidden}
 .buddy{transition:opacity .3s,visibility .3s}
-.gear{width:clamp(150px,24vw,350px);aspect-ratio:1;pointer-events:auto}
-.end{overflow:clip;overflow-clip-margin:30px}
-.gear.paddle{margin:-20px 0 -8px auto;position:relative}.gear.paddle.drawn .bat{display:none}
-.gear.paddle .bat{position:absolute;right:0;top:0;width:66%}.gear.paddle canvas{position:relative}
-.gear.weights{position:absolute;right:clamp(8px,2vw,34px);top:12%}
-.gear.weights:not(.drawn){display:none}
 
 @media(max-width:780px){
  .domains,.view{border-radius:26px}
@@ -495,7 +477,6 @@ html:not(.ready) header{position:relative;top:0}
  .pinned .view{top:64px;height:calc(100svh - 74px)}
  .pinned .timeline{top:112px;width:auto;right:24px}
  .pinned .timeline li{transform:translateY(24px);top:0}.pinned .timeline li.now{transform:none}
- .gear{width:150px}.gear.weights{width:116px;top:50px;right:-12px}
 }
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
  .statement span{animation:read linear both;animation-timeline:view();animation-range:cover var(--at) cover calc(var(--at) + 7%)}
@@ -512,15 +493,43 @@ html:not(.ready) header{position:relative;top:0}
 .preview .model.drawn~div{opacity:0}
 .city{grid-column:1/-1;position:relative;height:clamp(400px,38vw,580px);margin-bottom:clamp(30px,4vw,56px);border-radius:32px;overflow:hidden;background:#3b3470}
 .skyline{height:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.dial{position:absolute;right:20px;bottom:20px;display:flex;align-items:center;gap:20px;min-height:58px;padding:8px 22px;border-radius:29px;background:#fffdfb;color:#242135;font-weight:650;letter-spacing:-.02em}
+.dial{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:10px;height:36px;padding:0 14px;border-radius:18px;background:#fffdfb;color:#242135;font-size:13px;font-weight:650;letter-spacing:-.01em}
 .dial[hidden],.dial [hidden]{display:none}
-.dial p{margin:0;color:inherit;font-size:15px;line-height:1.3;white-space:nowrap}
-.dial output{display:inline-block;min-width:2.7em;margin-left:4px;font-weight:800;font-variant-numeric:tabular-nums}
-.dial input{width:clamp(120px,17vw,240px);height:44px;accent-color:#5c49be;cursor:grab}
-.dial .reset{min-height:44px;padding:0 4px;background:none;color:#4a38a8;font:inherit;font-size:14px;white-space:nowrap}
+.dial p{margin:0;color:inherit;font-size:inherit;line-height:1;white-space:nowrap}
+.dial output{font-weight:800;font-variant-numeric:tabular-nums}
+.dial input{width:96px;height:36px;margin:0;accent-color:#5c49be;cursor:grab}
+.dial .reset{height:36px;padding:0;background:none;color:#4a38a8;font:inherit;font-weight:750;white-space:nowrap}
 .flat .city{display:none}
 @media(max-width:780px){
  .city{height:410px;border-radius:24px}
- .dial{left:12px;right:12px;bottom:12px;flex-wrap:wrap;gap:0 12px;justify-content:space-between;padding:8px 18px 4px}
- .dial p{line-height:36px}.dial .reset{order:1}.dial input{order:2;width:100%}
+}
+
+/* A pickleball court in its real proportions: 22 ft a side, with the last 7 ft before the net as the kitchen. */
+.offtime{--kitchen:31.8%;--line:4px;display:grid;grid-template-columns:1fr 1fr;padding:clamp(18px,2.3vw,34px);border-radius:32px;background:#3b2f86;color:#fff}
+.end{position:relative;min-height:clamp(520px,43vw,640px);padding:clamp(24px,2.6vw,40px) clamp(14px,1.6vw,26px);display:grid;grid-template-rows:auto 1fr auto;justify-items:center;text-align:center;border:var(--line) solid #fff;
+ background:linear-gradient(#fff,#fff) 0 50%/calc(100% - var(--kitchen)) var(--line) no-repeat,linear-gradient(270deg,#ff8a5c calc(var(--kitchen) - var(--line)),#fff 0 var(--kitchen),#5546ad 0)}
+.end:first-child{padding-right:calc(var(--kitchen) + 14px);border-right:0}
+.end+.end{padding-left:calc(var(--kitchen) + 14px);border-left:0;background:linear-gradient(#fff,#fff) 100% 50%/calc(100% - var(--kitchen)) var(--line) no-repeat,linear-gradient(90deg,#ff8a5c calc(var(--kitchen) - var(--line)),#fff 0 var(--kitchen),#5546ad 0)}
+.end:first-child::after{content:"";position:absolute;z-index:1;top:-20px;bottom:-20px;right:-9px;width:18px;border-radius:9px;border:solid #242135;border-width:9px 0;
+ background:linear-gradient(90deg,#0000 7px,#fff 0 11px,#0000 0),repeating-linear-gradient(45deg,#242135 0 1.5px,#0000 0 6px),repeating-linear-gradient(-45deg,#242135 0 1.5px,#0000 0 6px),#fffdfbb8;box-shadow:12px 6px 14px #2421354d}
+.end h2,.end h3{font-size:clamp(30px,3.3vw,52px);line-height:1.1;letter-spacing:-.055em;font-weight:780;margin:0;white-space:nowrap}
+.facts{min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px}
+.end p{display:flex;align-items:center;gap:12px;margin:0;color:#fff;font-size:clamp(16px,1.3vw,20px);line-height:1.4;letter-spacing:-.025em;text-wrap:balance}
+.end:first-child .facts{align-items:flex-start;text-align:left;width:fit-content}
+.end p .icon{flex:none;box-sizing:content-box;padding:9px;border-radius:12px;background:#ffffff24}
+.end .play{margin-top:4px}
+.gear{align-self:center;width:min(100%,clamp(210px,21vw,320px));aspect-ratio:1;position:relative}
+@media(min-width:781px){.end{grid-template-rows:1fr auto}.gear{position:absolute;top:50%;left:calc((100% - var(--kitchen))/2);width:min(calc(100% - var(--kitchen)),clamp(230px,25vw,370px));transform:translate(-50%,-50%)}.end+.end .gear{left:calc((100% + var(--kitchen))/2)}.facts{position:relative}}
+.gear.paddle.drawn .bat{display:none}
+.gear .bat{position:absolute;inset:18%;width:64%;overflow:visible}
+@media(max-width:780px){
+ .offtime{grid-template-columns:1fr;padding:18px;border-radius:26px}
+ .end{--kitchen:84px;min-height:0;padding:28px 16px;gap:8px;background:linear-gradient(#fff,#fff) 50% 0/var(--line) calc(100% - var(--kitchen)) no-repeat,linear-gradient(0deg,#ff8a5c calc(var(--kitchen) - var(--line)),#fff 0 var(--kitchen),#5546ad 0)}
+ .end:first-child{padding:28px 16px calc(var(--kitchen) + 24px);border:var(--line) solid #fff;border-bottom:0}
+ .end+.end{padding:calc(var(--kitchen) + 24px) 16px 28px;border:var(--line) solid #fff;border-top:0;background:linear-gradient(#fff,#fff) 50% 100%/var(--line) calc(100% - var(--kitchen)) no-repeat,linear-gradient(180deg,#ff8a5c calc(var(--kitchen) - var(--line)),#fff 0 var(--kitchen),#5546ad 0)}
+ .end:first-child::after{inset:auto -14px -9px;width:auto;height:18px;border-width:0 9px;
+  background:linear-gradient(#0000 7px,#fff 0 11px,#0000 0),repeating-linear-gradient(45deg,#242135 0 1.5px,#0000 0 6px),repeating-linear-gradient(-45deg,#242135 0 1.5px,#0000 0 6px),#fffdfbb8;box-shadow:4px 10px 14px #2421354d}
+ /* Words cover the center line instead of crossing it. */
+ .end h2,.end h3,.facts{background:#5546ad;padding:6px 12px}
+ .facts{min-height:0}.gear{width:200px}
 }

@@ -21,11 +21,13 @@ const END=3, RADIUS=.085, BOUNCE=.7;
 export function start(panel, close, signal) {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden','true');
-  const renderer = new Renderer({canvas, alpha:true, antialias:true, dpr:Math.min(devicePixelRatio,2), powerPreference:'low-power'});
+  const renderer = new Renderer({canvas, alpha:true, antialias:true, dpr:Math.min(devicePixelRatio,1.25), powerPreference:'low-power'});
   const gl = renderer.gl, scene = new Transform(), camera = new Camera(gl,{fov:36});
   const night = {value:0};
+  // Parts of one color share a program, so the game opens without compiling twenty of them.
+  const paints={};
   const shape = (geometry,color,parent=scene) => {
-    const mesh = new Mesh(gl,{geometry,program:new Program(gl,{vertex,fragment:solid,uniforms:{color:{value:rgb(color)},night}})});
+    const mesh = new Mesh(gl,{geometry,program:paints[color]??=new Program(gl,{vertex,fragment:solid,uniforms:{color:{value:rgb(color)},night}})});
     mesh.setParent(parent); return mesh;
   };
   const box = (w,h,d,color,x,y,z,parent) => {
@@ -55,10 +57,10 @@ export function start(panel, close, signal) {
 
   const score=panel.querySelector('.score'), message=panel.querySelector('[role=status]'), again=panel.querySelector('.again');
   let best=0; try { best=Number(localStorage.getItem('rally-best'))||0; } catch {}
-  let rally, shot, aim=0, frame=0, last=0, playing=false, visible=true, keys=0;
+  let rally, shot, aim=0, hand=0, step=1/60, edge, frame=0, last=0, playing=false, visible=true, keys=0;
   const show=()=>{ score.textContent='Rally '+rally+(best?' (best '+best+')':''); panel.dataset.rally=rally; };
   function send(toward, from, to) {
-    shot={toward,from,to,t:0,time:Math.max(.62,1.08-rally*.028)};
+    shot={toward,from,to,t:0,time:Math.max(.78,1.15-rally*.02)};
     if (toward>0) panel.dataset.land=to.toFixed(2);
   }
   function serve() {
@@ -82,19 +84,22 @@ export function start(panel, close, signal) {
     shadow.visible=over; shadow.position.set(ball.position.x+.05,.012,ball.position.z);
   }
   function draw() {
-    me.position.x=aim; me.rotation.z=-aim*.22; rival.rotation.z=rival.position.x*.22;
+    me.position.x=hand; me.rotation.z=-hand*.22; rival.rotation.z=rival.position.x*.22;
     renderer.render({scene,camera});
   }
   function tick(now) {
-    const dt=Math.min(.04,(now-last)/1000); last=now;
+    // Even out small timing differences between frames, so the ball glides.
+    step+=(Math.min(.04,(now-last)/1000)-step)*.25; last=now;
+    const dt=step;
     if (keys) aim=clamp(aim+keys*dt*3.6,-1.7,1.7);
+    hand+=(aim-hand)*Math.min(1,dt*26);
     const goal=shot.toward<0 ? shot.to : 0;
     rival.position.x+=(goal-rival.position.x)*Math.min(1,dt*9);
     shot.t+=dt;
     if (shot.t>=shot.time && !shot.missed) {
       if (shot.toward>0) {
         const offset=shot.to-aim;
-        if (Math.abs(offset)<.5) { rally++; show(); send(-1,shot.to,clamp(offset*2.4+(Math.random()-.5)*.8,-1.2,1.2)); }
+        if (Math.abs(offset)<.58) { rally++; show(); send(-1,shot.to,clamp(offset*2.4+(Math.random()-.5)*.8,-1.2,1.2)); }
         else shot.missed=true;
       } else {
         // Each return lands somewhere new, and wider as the rally grows.
@@ -111,7 +116,7 @@ export function start(panel, close, signal) {
     last=performance.now(); frame=requestAnimationFrame(tick);
   }
   const on=(el,event,fn)=>el.addEventListener(event,fn,{signal});
-  const follow=e=>{ const r=canvas.getBoundingClientRect(); aim=clamp(((e.clientX-r.left)/r.width*2-1)*2.1,-1.7,1.7); if(!playing) draw(); };
+  const follow=e=>{ edge??=canvas.getBoundingClientRect(); aim=clamp(((e.clientX-edge.left)/edge.width*2-1)*2.1,-1.7,1.7); if(!playing){ hand=aim; draw(); } };
   on(canvas,'pointermove',follow); on(canvas,'pointerdown',follow);
   on(panel,'keydown',e=>{
     if (e.key==='Escape') close();
@@ -128,7 +133,7 @@ export function start(panel, close, signal) {
   const seen=new IntersectionObserver(([e])=>{visible=e.isIntersecting;resume()}); seen.observe(canvas);
   const resize=new ResizeObserver(()=>{
     const w=canvas.parentNode.clientWidth,h=canvas.parentNode.clientHeight,aspect=w/h;
-    renderer.setSize(w,h);
+    renderer.setSize(w,h); edge=null;
     // Narrow screens step back so the full table stays in view.
     const back=Math.max(1,1.16/aspect);
     camera.perspective({aspect}); camera.position.set(0,3.1*back,6.9*back); camera.lookAt([0,-.1,.35]);

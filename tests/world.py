@@ -43,11 +43,13 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
             go(page, '.domains')
             page.wait_for_function("document.querySelector('.pile').dataset.moving === 'false'", timeout=20000)
             assert drawn(page, '.pile') > 200
-            picture = "document.querySelector('.pile canvas').toDataURL().length"
-            before = page.evaluate(picture)
-            page.locator('.shake').click()
-            page.wait_for_timeout(700)
-            assert page.evaluate(picture) != before
+            if motion == 'reduce':
+                expect(page.locator('.shake')).to_be_hidden()
+            else:
+                # A shake scatters the keys, then every one floats back into line.
+                page.locator('.shake').click()
+                page.wait_for_function("document.querySelector('.pile').dataset.moving === 'true'", timeout=5000)
+                page.wait_for_function("document.querySelector('.pile').dataset.moving === 'false'", timeout=10000)
             items = page.locator('.timeline li')
             if motion == 'reduce':
                 expect(page.locator('.road.pinned')).to_have_count(0)
@@ -80,7 +82,7 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
             now = page.evaluate("new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).format(new Date())")
             minutes = lambda s: int(s[:2]) * 60 + int(s[3:])
             assert (minutes(now) - minutes(dial.locator('output').text_content())) % 1440 <= 1
-            expect(dial.locator('.when')).to_have_text('Right now in Mumbai')
+            expect(dial.locator('.when')).to_have_text('Mumbai now')
             sky = "document.querySelector('.skyline').style.background"
             page.locator('#city-time').fill('720')
             expect(dial.locator('output')).to_have_text('12:00')
@@ -92,7 +94,7 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
             assert page.evaluate(sky) != noon
             assert drawn(page, '.skyline') > 200
             dial.locator('.reset').click()
-            expect(dial.locator('.when')).to_have_text('Right now in Mumbai')
+            expect(dial.locator('.when')).to_have_text('Mumbai now')
             expect(dial.locator('.reset')).to_be_hidden()
             expect(page.locator('#city-time')).to_be_focused()
             box = dial.bounding_box()

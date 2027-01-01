@@ -13,6 +13,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 - [x] Add a guided 3D desk tour, night lighting, a playable table tennis rally, a theme reveal and layered project art.
 - [x] Show each project on the desk computer and open its case study from there.
 - [x] Prompt visitors to tap the computer, opening the projects in 3D in one step.
+- [x] Float the domain keys in neat rows, turn Beyond work into a pickleball court with a new dumbbell, and smooth the table tennis game. Built on `round-next`, pending deployment.
 - [x] Turn the two project covers into 3D models, and add a miniature Mumbai to About that follows the real time there. Built on `round-next`, pending deployment.
 - [x] Add 3D scenes: floating domain keys, a pile to throw around, a career journey that follows the scroll, and a dumbbell and bat.
 - [x] Let visitors ask the computer six questions with written answers, and play eight notes. Inspired by the playful portfolios in emmabostian/developer-portfolios.

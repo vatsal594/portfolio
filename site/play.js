@@ -17,6 +17,8 @@ export async function open(button) {
     + '<div class="court"><button class="again" hidden>Play again</button></div><p role="status"></p>';
   const close = failed => {
     controller.abort();
+    document.documentElement.classList.remove('gaming');
+    dispatchEvent(new Event('game-over'));
     panel.remove();
     button.disabled = false;
     button.textContent = failed === true ? '3D stopped. Try again' : 'Play me at table tennis';
@@ -24,6 +26,7 @@ export async function open(button) {
   };
   panel.querySelector('.leave').onclick = close;
   document.querySelector('.offtime').append(panel);
+  document.documentElement.classList.add('gaming');
   try { game.start(panel, close, controller.signal); } catch { return close(true); }
   panel.focus({preventScroll:true});
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;

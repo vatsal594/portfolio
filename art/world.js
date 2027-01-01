@@ -1,6 +1,6 @@
 // Loads after the page is ready. Each scene builds in its own idle moment, so reading and scrolling stay smooth.
-import { light, pause as idle, power, settled } from './kit.js';
-import { floaters, pile } from './keys.js';
+import { calm, light, pause as idle, power, settled } from './kit.js';
+import { board, floaters } from './keys.js';
 import { journey } from './journey.js';
 import { gear } from './gear.js';
 import { cover } from './projects.js';
@@ -12,8 +12,8 @@ export async function start() {
   const scenes = [
     () => floaters(find('.floaters')),
     () => {
-      const view = pile(find('.pile')), button = find('.shake');
-      button.hidden = false;
+      const view = board(find('.pile')), button = find('.shake');
+      button.hidden = calm.matches;
       button.onclick = view.shake;
       return view;
     },
