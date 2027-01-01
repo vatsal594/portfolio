@@ -48,7 +48,7 @@ function growth() {
 
 export function cover(host, kind) {
   const view = stage(host, {fov:24, shadow:4.6}), {scene, camera, sun, sky} = view, sale = kind === 'sale';
-  const model = sale ? festive() : growth(), card = host.parentNode;
+  const model = sale ? festive() : growth(), card = host.closest('.project');
   scene.add(floor(.3, 60), model.group);
   // Window light from the left, with enough reflection for brass, oil and glass.
   scene.environmentIntensity = .75;
