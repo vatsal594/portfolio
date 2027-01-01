@@ -1,4 +1,5 @@
 """Check the 3D scenes: when they load, how they react, and the page without them."""
+import re
 import shutil
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -67,6 +68,35 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
                 page.keyboard.press('Enter')
                 expect(page.locator('dialog h2')).to_have_text('Margin IQ')
                 page.keyboard.press('Escape')
+            for card in ['#campaigns', '#growth']:
+                page.locator(card).scroll_into_view_if_needed()
+                page.wait_for_timeout(500)
+                assert drawn(page, card + ' .model') > 200
+            expect(page.locator('#growth .preview')).to_have_accessible_name(re.compile('Daily overview'))
+            # The city starts at the real time in Mumbai and follows the slider.
+            go(page, '.city')
+            dial = page.locator('.dial')
+            expect(dial).to_be_visible()
+            now = page.evaluate("new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).format(new Date())")
+            minutes = lambda s: int(s[:2]) * 60 + int(s[3:])
+            assert (minutes(now) - minutes(dial.locator('output').text_content())) % 1440 <= 1
+            expect(dial.locator('.when')).to_have_text('Right now in Mumbai')
+            sky = "document.querySelector('.skyline').style.background"
+            page.locator('#city-time').fill('720')
+            expect(dial.locator('output')).to_have_text('12:00')
+            expect(page.locator('#city-time')).to_have_attribute('aria-valuetext', '12:00')
+            page.wait_for_timeout(2500)
+            noon = page.evaluate(sky)
+            page.locator('#city-time').fill('1320')
+            page.wait_for_timeout(2500)
+            assert page.evaluate(sky) != noon
+            assert drawn(page, '.skyline') > 200
+            dial.locator('.reset').click()
+            expect(dial.locator('.when')).to_have_text('Right now in Mumbai')
+            expect(dial.locator('.reset')).to_be_hidden()
+            expect(page.locator('#city-time')).to_be_focused()
+            box = dial.bounding_box()
+            assert box['x'] >= 0 and box['x'] + box['width'] <= page.viewport_size['width']
             go(page, '#beyond')
             page.wait_for_timeout(300)
             assert drawn(page, '.gear.weights') > 20 and drawn(page, '.gear.paddle') > 20
@@ -83,6 +113,9 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
         for i in range(3):
             assert page.locator('.timeline li').nth(i).evaluate('e => getComputedStyle(e).opacity') == '1'
         expect(page.locator('.bat')).to_be_visible()
+        expect(page.locator('.city')).to_be_hidden()
+        for art in ['.festival', '.chart']:
+            assert page.locator(art).first.evaluate('e => getComputedStyle(e).opacity') == '1'
         # The 3D code arriving must never move the page under the visitor.
         quiet = browser.new_page(viewport={'width':1280,'height':800})
         quiet.route('**/world.js', lambda r: None)

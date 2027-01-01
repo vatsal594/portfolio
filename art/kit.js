@@ -16,14 +16,18 @@ export const smooth = x => (x = clamp(x), x * x * (3 - 2 * x));
 export const pop = x => { x = clamp(x); return x === 0 ? 0 : 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2; };
 
 export const plastic = new MeshStandardMaterial({vertexColors:true, roughness:.42, metalness:0});
-export const rounded = (w, h, d, r = .08) => new RoundedBoxGeometry(w, h, d, 3, r);
+// Small or distant boxes get fewer edge steps; nobody can see the difference, but every visitor would wait for it.
+export const rounded = (w, h, d, r = .08, steps = Math.max(w, h, d) < .7 ? 1 : 2) => new RoundedBoxGeometry(w, h, d, steps, r);
+// Long builds pause here, so scrolling and clicks are handled in between.
+export const pause = () => new Promise(done => window.requestIdleCallback ? requestIdleCallback(done, {timeout:900}) : setTimeout(done, 120));
 export const tube = (r, h, top = r, sides = 36) => new CylinderGeometry(top, r, h, sides);
 export const block = (w, h, d) => new BoxGeometry(w, h, d);
 
 // Join many colored shapes into one mesh, so a whole prop costs one draw.
 export function toy(parts, material = plastic) {
   const mesh = new Mesh(mergeGeometries(parts.map(([shape, color, at = [0, 0, 0], turn = [0, 0, 0]]) => {
-    const g = shape.index ? shape.toNonIndexed() : shape;
+    const g = shape;
+    if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]);
     g.deleteAttribute('uv');
     g.rotateX(turn[0]).rotateY(turn[1]).rotateZ(turn[2]).translate(...at);
     const c = new Color(color), n = g.attributes.position.count, rgb = new Float32Array(n * 3);
@@ -101,7 +105,8 @@ export function stage(host, {fov = 30, shadow = 0} = {}) {
   scene.environmentIntensity = .55;
   const sun = new DirectionalLight('#fff3e2', 2.1);
   sun.position.set(-5, 10, 6);
-  scene.add(sun, sun.target, new HemisphereLight('#ffffff', '#b9a8e6', .7));
+  const sky = new HemisphereLight('#ffffff', '#b9a8e6', .7);
+  scene.add(sun, sun.target, sky);
   sun.castShadow = true;
   const detail = shadow ? innerWidth < 800 ? 512 : 1024 : 16, reach = shadow || 1;
   sun.shadow.mapSize.set(detail, detail);
@@ -114,7 +119,7 @@ export function stage(host, {fov = 30, shadow = 0} = {}) {
   canvas.setAttribute('aria-hidden', 'true');
   host.append(canvas);
 
-  const view = {host, canvas, scene, camera, sun, width:0, height:0, frame:() => false, fit:() => {}};
+  const view = {host, canvas, scene, camera, sun, sky, width:0, height:0, frame:() => false, fit:() => {}};
   let visible = false, looping = false, last = 0, slow = 0, count = 0, drawn = 0;
   function size() {
     view.width = host.clientWidth;

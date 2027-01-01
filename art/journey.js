@@ -1,6 +1,6 @@
 // Career: the desk computer rolls past three islands as the page scrolls.
 import { CatmullRomCurve3, Group, TorusGeometry, TubeGeometry, Vector3, SphereGeometry, ExtrudeGeometry, Shape, IcosahedronGeometry } from 'three';
-import { block, clamp, computer, CREAM, floor, GLOW, GREEN, INK, label, LILAC, MINT, ORANGE, pop, rounded, SAND, smooth, stage, sticker, toy, tube, VIOLET, WHITE, YELLOW } from './kit.js';
+import { block, clamp, computer, CREAM, floor, GLOW, GREEN, INK, label, LILAC, MINT, ORANGE, pause, pop, rounded, SAND, smooth, stage, sticker, toy, tube, VIOLET, WHITE, YELLOW } from './kit.js';
 
 const GAP = 15.5;
 const ball = (r, d = 24) => new SphereGeometry(r, d, d / 2);
@@ -105,11 +105,13 @@ function pricing() {
   return [calculator, ...coins, tag];
 }
 
-export function journey(host, section) {
+export async function journey(host, section) {
   const view = stage(host, {fov:24, shadow:8}), {scene, camera, sun} = view;
   scene.add(floor(.2, 120));
   const chapters = [...section.querySelectorAll('li')];
-  const islands = [graduation(), partnerships(), pricing()].map((props, i) => {
+  const sets = [];
+  for (const build of [graduation, partnerships, pricing]) { sets.push(build()); await pause(); }
+  const islands = sets.map((props, i) => {
     const island = new Group();
     const base = toy([[tube(3.35, .2, 3.25, 72), [WHITE, WHITE, WHITE][i], [0, 0, 0]]]);
     base.castShadow = false;
@@ -126,6 +128,7 @@ export function journey(host, section) {
   const path = toy(stones);
   path.castShadow = false;
   scene.add(path);
+  await pause();
   const clouds = [[2.5, 5, -6, 1], [8.5, 5.6, -7, 1.3], [16.5, 5.2, -6, .9], [22, 5.8, -7, 1.2], [29, 5.3, -6, 1]].map(([x, y, z, s]) => {
     const c = toy([[ball(.6), WHITE], [ball(.44), WHITE, [.62, -.1, 0]], [ball(.4), WHITE, [-.6, -.13, 0]], [ball(.36), WHITE, [.1, -.16, .3]]]);
     c.castShadow = false;

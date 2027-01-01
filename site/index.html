@@ -138,6 +138,7 @@
 </article>
 <article class="project" id="campaigns">
 <a class="preview orange" href="#campaigns" aria-label="Diwali Black Friday — ResellerClub campaigns">
+<span class="model" aria-hidden="true"></span>
 <div class="festival" aria-hidden="true">
   <div class="flyer">Diwali
     <svg viewBox="0 0 180 100"><g fill="#ffe88b"><path d="M17 12q0 12 10 13-10 1-10 13 0-12-10-13 10-1 10-13M159 2q0 18 14 19-14 1-14 19 0-18-14-19 14-1 14-19"/><circle cx="55" cy="27" r="3"/><circle cx="126" cy="13" r="3"/></g>
@@ -164,7 +165,7 @@
 </article>
 <article class="project" id="growth">
 <a class="preview blue" href="#growth">
-<div class="chart"><div><i></i>Daily overview</div> <small>Visits and registrations</small>
+<span class="model" aria-hidden="true"></span><div class="chart"><div><i></i>Daily overview</div> <small>Visits and registrations</small>
 <svg viewBox="0 0 254 105"><path d="M0 90H255M0 55H255M0 20H255" stroke="#ffffff36" stroke-dasharray="4 4"/><path d="M0 60C24 60 20 23 48 37S75 59 97 38S119 8 140 23S168 56 194 27S217 11 247 9" stroke="#c8b6ff" stroke-width="4" fill="none"/><circle r="5" cx="247" cy="9" fill="#e2dcff"/><path d="M0 88Q25 76 40 85T88 73 127 70 169 63 207 56 247 48" stroke="#90e6d5" stroke-width="4" fill="none"/><circle r="5" cx="247" cy="48" fill="#90e6d5"/></svg></div></a>
 <div class="caption"><h3><a href="#growth">Growth dashboard<svg class="icon"><use href="#out"/></svg></a></h3><p>Visits and registrations in one daily report</p></div>
 <div class="detail">
@@ -232,6 +233,14 @@
 <section id="about" class="lower" aria-labelledby="about-title">
 <h2 id="about-title">About me</h2>
 <p class="statement">I like the part of account management where a conversation turns into something I can build.</p>
+<div class="city">
+<div class="skyline"></div>
+<div class="dial" hidden>
+<p><span class="when">Right now in Mumbai</span> <output for="city-time"></output></p>
+<input type="range" id="city-time" aria-label="Time of day in Mumbai" min="0" max="1439" step="1" value="720">
+<button class="reset" hidden>Back to now</button>
+</div>
+</div>
 <div class="bio-title">
 <a class="cv" href="Vatsal-Savani.pdf" download>Download résumé <span>PDF</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
 </div>

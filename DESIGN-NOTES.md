@@ -58,3 +58,9 @@ I went through 225 portfolio links from Muzli, Awwwards and Web Design Awards, a
 - Many award winners opened on a loading screen. Here the page appears first and the 3D arrives afterwards.
 
 Every scene shares one graphics engine and stops drawing when it is off screen or still. If a device falls behind, the picture gets slightly softer before it gets slower. Visitors who prefer less motion get still scenes and the plain career list.
+
+## Project covers and Mumbai
+
+- The covers keep their meaning in 3D. Registrations stay flat on the chart while visits rise, which is the point of that case study.
+- The city shows where I live instead of saying it again. It follows Mumbai time, and the slider lets visitors see the other hours.
+- The first version made loading slower. Simpler shapes and building in small steps brought the longest build step down from 1.5 seconds to 0.3 with the processor slowed four times.

@@ -1,10 +1,10 @@
 // Loads after the page is ready. Each scene builds in its own idle moment, so reading and scrolling stay smooth.
-import { light, power, settled } from './kit.js';
+import { light, pause as idle, power, settled } from './kit.js';
 import { floaters, pile } from './keys.js';
 import { journey } from './journey.js';
 import { gear } from './gear.js';
-
-const idle = () => new Promise(done => window.requestIdleCallback ? requestIdleCallback(done, {timeout:900}) : setTimeout(done, 120));
+import { cover } from './projects.js';
+import { mumbai } from './mumbai.js';
 
 export async function start() {
   await document.fonts.load('800 80px PlusJakartaSans');
@@ -20,6 +20,9 @@ export async function start() {
     () => {
       return journey(find('.road .scene'), find('.road'));
     },
+    () => cover(find('#campaigns .model'), 'sale'),
+    () => cover(find('#growth .model'), 'week'),
+    () => mumbai(find('.city .skyline'), find('.city')),
     () => gear(find('.gear.weights'), 'weights'),
     () => gear(find('.gear.paddle'), 'bat')
   ];
@@ -27,7 +30,7 @@ export async function start() {
     for (const prepare of [power, light]) { await idle(); prepare(); }
     for (const make of scenes) {
       await idle();
-      const view = make();
+      const view = await make();
       await idle();
       await view.begin();
     }
