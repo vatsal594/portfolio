@@ -100,3 +100,19 @@ const scene = document.querySelector('.studio');
 const picture = scene.querySelector('img');
 picture.onerror = () => scene.classList.add('unavailable');
 if (picture.complete && !picture.naturalWidth) picture.onerror();
+
+// A local clock uses the device time and makes no network request.
+const localTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+});
+function displayTime() {
+  const time = localTime.format(new Date());
+  const [h,m] = time.split(':').map(Number);
+  const clock = document.querySelector('#clock');
+  clock.dateTime = time;
+  clock.textContent = time;
+  document.querySelector('#hour').setAttribute('transform', 'rotate('+(h*30 + m/2)+' 12 12)');
+  document.querySelector('#minute').setAttribute('transform', 'rotate('+(m*6)+' 12 12)');
+}
+displayTime();
+setInterval(displayTime, 15000);
