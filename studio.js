@@ -180,6 +180,8 @@ const scene = document.querySelector('.studio');
 const picture = scene.querySelector('img');
 picture.onerror = () => scene.classList.add('unavailable');
 if (picture.complete && !picture.naturalWidth) picture.onerror();
+const goodbye = document.querySelector('.goodbye');
+goodbye.querySelector('img').onerror = () => goodbye.hidden = true;
 
 // A local clock uses the device time and makes no network request.
 const localTime = new Intl.DateTimeFormat('en-GB', {
@@ -328,4 +330,31 @@ play.onclick = async () => {
   play.disabled = true;
   try { (await import('./play.js')).open(play); }
   catch { play.textContent = 'The game couldn’t load'; }
+};
+
+// One sample MediCare booking: the patient picks a time, the doctor completes the visit.
+const booking = document.querySelector('.booking');
+const times = booking.querySelector('.times');
+const visit = booking.querySelector('.visit');
+const book = booking.querySelector('.book');
+const steps = [
+  ['Choose a time for tomorrow', 'Book appointment'],
+  ['Now you’re the doctor. A new booking arrived.', 'Mark as completed', 'Booked'],
+  ['Visit completed. The patient sees this too.', 'Start again', 'Completed']
+];
+let step = 0;
+times.onclick = e => {
+  const chosen = e.target.closest('button');
+  if (chosen) for (const time of times.children) time.setAttribute('aria-pressed', time === chosen);
+};
+book.onclick = () => {
+  step = (step + 1) % steps.length;
+  const [message, action, state] = steps[step];
+  booking.querySelector('.side').textContent = message;
+  book.textContent = action;
+  times.hidden = step > 0;
+  visit.hidden = !step;
+  visit.classList.toggle('done', step === 2);
+  visit.querySelector('em').textContent = state;
+  visit.querySelector('span').textContent = times.querySelector('[aria-pressed=true]').textContent;
 };
