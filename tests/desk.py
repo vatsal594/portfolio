@@ -19,7 +19,22 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
             page.on('pageerror',lambda e:errors.append(str(e)))
             paths=[]
             page.on('request',lambda req:paths.append(req.url.split('/')[-1]))
+            page.add_init_script("""window.audioSessions=[];
+                const Audio = window.AudioContext;
+                window.AudioContext=class extends Audio {
+                  constructor(){super();window.audioSessions.push(this)}
+                }""")
             page.goto(url)
+            assert page.evaluate('audioSessions.length') == 0
+            radio=page.locator('.tune')
+            if mobile:
+                radio.tap()
+            else:
+                radio.press('Enter')
+            expect(page.locator('.wave')).to_be_visible()
+            assert page.evaluate('document.getAnimations().length') == 0
+            page.wait_for_function("audioSessions.length===1 && audioSessions[0].state==='closed'")
+            expect(page.locator('.wave')).to_be_hidden()
             if mobile:
                 page.locator('.menu').tap()
                 page.locator('nav a[href="#experience"]').tap()
@@ -35,9 +50,19 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
             canvas=page.locator('canvas')
             expect(canvas).to_be_visible(timeout=10000)
             assert 'desk.bin' in paths
-            first=canvas.screenshot()
+            # Compare the model above the controls, excluding button focus and hover.
+            def model_frame():
+                rect=canvas.bounding_box()
+                rect['height']*=.77
+                return page.screenshot(clip=rect)
+            first=model_frame()
+            radio.click()
+            expect(page.locator('.studio.tuning')).to_have_count(1)
+            page.wait_for_function("audioSessions.length===2 && audioSessions[1].state==='closed'")
+            expect(page.locator('.studio.tuning')).to_have_count(0)
+            assert model_frame()==first
             page.keyboard.press('ArrowRight')
-            assert canvas.screenshot()!=first
+            assert model_frame()!=first
             page.keyboard.press('Home')
             box=canvas.bounding_box()
             center={'x':box['width']*.43,'y':box['height']*.42}

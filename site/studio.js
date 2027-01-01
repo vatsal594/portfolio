@@ -30,6 +30,11 @@ price.oninput = () => {
   document.querySelector('#profit').textContent = money(profit) + ' profit';
   document.querySelector('#margin').textContent = +(100 * profit / sale).toFixed(1) + '% margin';
 };
+document.querySelector('.scenario').onclick = () => {
+  price.value = 20;
+  price.oninput();
+  price.focus({preventScroll:true});
+};
 const switchView = document.querySelector('#switch-view');
 const internal = document.querySelector('#internal');
 const partner = document.querySelector('#partner');
@@ -188,7 +193,48 @@ const tools = scene.querySelector('.desk-tools');
 const start = tools.querySelector('.start-desk');
 const orbit = tools.querySelector('.orbit');
 const statusLine = tools.querySelector('[role=status]');
-tools.hidden = !(window.DecompressionStream && window.ResizeObserver && window.WebGLRenderingContext);
+const tune = tools.querySelector('.tune');
+start.hidden = !(window.DecompressionStream && window.ResizeObserver && window.WebGLRenderingContext);
+tune.hidden = !window.AudioContext;
+tools.hidden = start.hidden && tune.hidden;
+
+// Synthesize one short dial sweep on request. Never start audio on navigation.
+tune.onclick = async () => {
+  if (scene.classList.contains('tuning')) return;
+  let audio;
+  const finish = () => {
+    scene.classList.remove('tuning');
+    scene.dispatchEvent(new Event('radio'));
+    if (audio && audio.state!=='closed') audio.close();
+  };
+  try {
+    audio = new AudioContext();
+    scene.classList.add('tuning');
+    scene.dispatchEvent(new Event('radio'));
+    const noise = audio.createBufferSource();
+    const buffer = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i=0; i<samples.length; i++) samples[i]=Math.random()*2-1;
+    noise.buffer = buffer;
+    const filter = audio.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 6;
+    const gain = audio.createGain();
+    const time = audio.currentTime;
+    filter.frequency.setValueAtTime(350,time);
+    filter.frequency.exponentialRampToValueAtTime(2600,time+.46);
+    filter.frequency.exponentialRampToValueAtTime(560,time+.98);
+    gain.gain.setValueCurveAtTime([0,.32,.08,.36,.02,.2,.1,.38,.14,0],time,.99);
+    noise.connect(filter).connect(gain).connect(audio.destination);
+    noise.onended = finish;
+    noise.start();
+    await audio.resume();
+  } catch {
+    finish();
+    tune.hidden = true;
+    statusLine.textContent = 'Sound unavailable';
+  }
+};
 let session;
 function closeDesk(failed=false) {
   const controller = session;
@@ -261,8 +307,8 @@ if ('IntersectionObserver' in window && motion.matches) {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       observer.unobserve(entry.target);
-      if (entry.boundingClientRect.top>0) entry.target.classList.add('arrive');
+      if (entry.boundingClientRect.top > innerHeight * .5) entry.target.classList.add('arrive');
     }
-  },{rootMargin:'0px 0px -4%'});
+  },{rootMargin:'0px 0px 0px'});
   document.querySelectorAll('.lower,.section-head,.project').forEach(item=>observer.observe(item));
 }

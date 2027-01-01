@@ -16,6 +16,8 @@ const fragment = `
 precision highp float;
 varying vec3 world, N, rgb;
 uniform vec3 cameraPosition;
+// horizontal gaze, eyelid opening, radio meter phase (negative when silent)
+uniform vec3 expression;
 float spot(vec2 center, vec2 radius) {
   vec2 p=(world.xy-center)/radius;
   return exp(-dot(p,p));
@@ -42,11 +44,18 @@ void main(){
   if(world.y < -1.196 && world.z>1.1 && abs(world.x)<1.26 && rgb.b<.15){
     vec2 p=vec2(abs(world.x),world.z-2.12);
     c=vec3(.13,.12,.16)+.10*edge+.04*diff;
-    bool eye=abs(p.x-.39)<.08 && abs(p.y-.22)<.15;
+    float lid=world.x>0. ? expression.y : 1.;
+    bool eye=abs(abs(world.x-expression.x)-.39)<.08 && abs(p.y-.22)<.15*lid;
     bool smile=(p.x<.36 && abs(p.y+.35)<.06)
       || (abs(p.x-.42)<.065 && abs(p.y+.27)<.075)
       || (abs(p.x-.53)<.06 && abs(p.y+.16)<.085);
-    c+=vec3(1.,.37,.05)*((eye||smile) ? .92 : .1*exp(-dot(p,p)*1.7));
+    bool lit=eye||smile;
+    if(expression.z>=0.) {
+      float bar=floor((world.x+.09)/.18);
+      float h=.26+.17*sin(bar*2.2+expression.z);
+      lit=abs(bar)<4. && abs(world.x-.18*bar)<.065 && abs(p.y)<h;
+    }
+    c+=vec3(1.,.37,.05)*(lit ? .92 : .1*exp(-dot(p,p)*1.7));
     c*=.96+.04*cos(145.*p.y);
   }
   gl_FragColor=vec4(c,1.);
@@ -73,7 +82,8 @@ export async function start(desk, stop, signal) {
   const data = await geometry(gl,signal);
   const camera = new Camera(gl,{left:-4.4,right:4.4,bottom:-3.432,top:3.432});
   camera.up.set(0,0,1);
-  const program = new Program(gl,{vertex,fragment,cullFace:null});
+  const expression = new Vec3(0,1,-1);
+  const program = new Program(gl,{vertex,fragment,cullFace:null,uniforms:{expression:{value:expression}}});
   if (!gl.getProgramParameter(program.program, gl.LINK_STATUS)) throw new Error('Shader unavailable');
   const mesh = new Mesh(gl,{geometry:data,program,frustumCulled:false});
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -83,15 +93,26 @@ export async function start(desk, stop, signal) {
     const r=16*Math.cos(pitch);
     camera.position.set(origin[0]+r*Math.sin(yaw),origin[1]-r*Math.cos(yaw),origin[2]+16*Math.sin(pitch));
     camera.lookAt(origin);
+    expression.x=reduced.matches ? 0 : .18*Math.sin(yaw);
     renderer.render({scene:mesh,camera});
   };
-  function turn(angle, tilt=pitch) {
+  // Animate only during the one-second sound. No idle render loop.
+  let meterFrame=0;
+  function meter() {
+    cancelAnimationFrame(meterFrame);
+    const playing=desk.classList.contains('tuning');
+    expression.z=playing ? (reduced.matches ? 0 : (performance.now()%1000)*.025) : -1;
+    render();
+    if (playing && !reduced.matches) meterFrame=requestAnimationFrame(meter);
+  }
+  function turn(angle, tilt=pitch, wink=false) {
     cancelAnimationFrame(frame);
     const from=yaw, up=pitch, t0=performance.now();
     function step(t) {
       const k=reduced.matches ? 1 : 1-Math.pow(1-Math.min(1,(t-t0)/380),3);
       yaw=from+(angle-from)*k;
       pitch=up+(tilt-up)*k;
+      expression.y=wink && k>.25 && k<.85 ? .2 : 1;
       render();
       if (k<1) frame=requestAnimationFrame(step);
     }
@@ -124,10 +145,12 @@ export async function start(desk, stop, signal) {
   const status = desk.querySelector('[role=status]');
   const hint = 'Drag to rotate · Tap an object';
   const on = (el,event,fn)=>el.addEventListener(event,fn,{signal});
+  on(desk,'radio',meter);
   on(canvas,'webglcontextlost',()=>stop(true));
   on(canvas,'pointerdown',e=>{
     if (!e.isPrimary || e.button!==0) return;
     cancelAnimationFrame(frame);
+    if (expression.y!==1) {expression.y=1;render();}
     drag={x:e.clientX,y:e.clientY,yaw,pitch,id:e.pointerId};
     canvas.setPointerCapture(e.pointerId);
   });
@@ -155,7 +178,7 @@ export async function start(desk, stop, signal) {
   on(canvas,'pointerleave',()=>{status.textContent=hint});
   on(canvas,'lostpointercapture',()=>{drag=null;canvas.style.cursor='grab';status.textContent=hint});
   function rotate(dir){
-    if(!dir) turn(yaw+Math.atan2(Math.sin(.406-yaw),Math.cos(.406-yaw)),.409);
+    if(!dir) turn(yaw+Math.atan2(Math.sin(.406-yaw),Math.cos(.406-yaw)),.409,true);
     else turn(yaw+dir*.68);
   }
   desk.querySelectorAll('[data-turn]').forEach(button=>on(button,'click',()=>rotate(Number(button.dataset.turn))));
@@ -171,6 +194,7 @@ export async function start(desk, stop, signal) {
   observer.observe(desk);
   signal.addEventListener('abort',()=>{
     observer.disconnect();
+    cancelAnimationFrame(meterFrame);
     cancelAnimationFrame(frame);
     canvas.remove();
     data.remove();
@@ -178,5 +202,6 @@ export async function start(desk, stop, signal) {
     gl.getExtension('WEBGL_lose_context')?.loseContext();
   },{once:true});
   resize();
+  if (desk.classList.contains('tuning')) meter();
   turn(yaw+.16);
 }

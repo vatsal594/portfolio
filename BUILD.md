@@ -37,3 +37,9 @@ The site ships a poster first. Choosing Explore in 3D requests a 60 KB local vie
 I compared [Three.js](https://github.com/mrdoob/three.js), [model-viewer](https://github.com/google/model-viewer), [OGL](https://github.com/oframe/ogl) and [Khronos sample models](https://github.com/KhronosGroup/glTF-Sample-Assets). OGL supports a custom CRT shader and picking the desk objects in one mesh. Keeping the Blender geometry means the interactive version matches the poster. No third-party models are included.
 
 The committed viewer uses OGL 1.0.11 (Unlicense) and esbuild. To edit it, run `npm ci`, change `art/desk.js`, then run `npm run desk`. To rebuild the model, run `DESK_MESH=1 blender -b --python-exit-code 1 --python art/studio.py` from the project root. Run `python3 tests/desk.py` with a WebGL-capable Chromium installation to check both the viewer and its fallback.
+
+The **Radio** button creates a one-second Web Audio tuning effect locally on activation. Its meter works in the illustration and the 3D view. The orange radio still opens Contact. With reduced motion the meter stays still and the reset wink is disabled.
+
+## Performance review
+
+Run Lighthouse against the public URL once with the default mobile profile and again with `--preset=desktop`. Use the same Chromium installation for both. Record the build, scores and timings in [PLAN.md](PLAN.md). Check the deployed HTML, share image, PDF and sitemap separately. The project URL has a path prefix. Only a robots file served at the host root controls crawler rules. A Lighthouse SEO score cannot establish whether Google has indexed the page.
