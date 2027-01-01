@@ -20,7 +20,7 @@
 </svg>
 <a class="skip" href="#work">Skip to selected work</a>
 <header class="wrap">
-<a class="brand" href="#top" aria-label="Vatsal Savani home">VS<span>.</span></a>
+<a class="brand" href="#top" aria-label="VS. Vatsal Savani home">VS<span>.</span></a>
 <div class="location"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><circle cx="12" cy="12" r="9"/><path id="hour" d="M12 12V7"/><path id="minute" d="M12 12V5"/></svg>Mumbai, India <time id="clock"></time></div>
 <nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a><a class="cv" href="Vatsal-Savani.pdf" download aria-label="Download résumé (PDF)">Résumé<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a></nav>
 <button class="theme js" aria-label="Dark mode" aria-pressed="false">
@@ -60,29 +60,36 @@
 <button aria-label="Grid view" aria-pressed="true"><svg class="icon" viewBox="0 0 20 20"><path fill="currentColor" stroke="none" d="M2 2h7v7H2zm9 0h7v7h-7zM2 11h7v7H2zm9 0h7v7h-7z"/></svg></button>
 <button aria-label="List view" aria-pressed="false"><svg class="icon" viewBox="0 0 20 20"><path d="M2 4h16M2 10h16M2 16h16"/></svg></button></div></div>
 <div class="cards">
-<article class="project" id="margin-iq">
-<a class="preview mint" href="#margin-iq" aria-label="Open Margin IQ"><div class="pricing"><div><i></i>Margin IQ</div><small>Profit margin</small><strong>25.0%</strong><div class="meter"></div><div class="pair"><span>Cost &nbsp; <b>$12</b></span><span>Price &nbsp; <b>$16</b></span></div></div></a>
-<div class="caption"><h3><a href="#margin-iq">Margin IQ<svg class="icon"><use href="#out"/></svg></a></h3><p>Pricing &amp; quote builder</p></div>
+<article class="project featured" id="margin-iq">
+<a class="preview mint" href="#margin-iq"><div class="pricing"><div><i></i>Margin IQ</div> <small>Profit margin</small> <strong>25.0%</strong><div class="meter"></div><div class="pair"><span>Cost &nbsp; <b>$12</b></span><span>Price &nbsp; <b>$16</b></span></div></div></a>
+<div class="caption"><h3><a href="#margin-iq">Margin IQ<svg class="icon"><use href="#out"/></svg></a></h3><p>Pricing &amp; quote builder</p>
+<div class="pitch"><p>Turning a cost sheet into a quote used to take me about 12 minutes. With Margin IQ, it takes about 2. Try a price and see what the partner receives.</p>
+<a href="#margin-iq" class="open-study">Read the case study <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+</div></div>
+<div class="live"></div>
 <div class="detail">
 <p>By my estimate, a typical partner quote used to take me <strong>12 minutes</strong>. With Margin IQ, it takes about <strong>2 minutes</strong>.</p>
 <p>I built the tool with Claude Code so my team could look up domain costs, convert currencies and check margins in one place.</p>
 <p class="try">Change the sample price below to see the margin update. Then preview the quote to see what the partner gets.</p>
+<div class="demo-slot"></div>
 <div class="example">
+  <div class="product"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c6 4 6 16 0 20-6-4-6-16 0-20"/></svg> .com registration <small>Sample</small></div>
   <div id="internal">
-    <label for="price">Sample price for .com <output id="amount" for="price">$16</output></label>
-    <input type="range" id="price" min="12" max="36" value="16" step=".5">
-    <p aria-live="polite">At a $12 cost, that’s <b id="profit">$4 profit</b> and a <b id="margin">25% margin</b>.</p>
+    <label for="price">Selling price <output id="amount" for="price">$16</output></label>
+    <input type="range" id="price" min="12" max="36" value="16" step=".5" aria-valuetext="$16">
+    <div class="numbers" aria-live="polite"><span>$12 cost</span><b id="profit">$4 profit</b><b id="margin">25% margin</b></div>
   </div>
-  <div id="partner" hidden><b>Sample partner quote</b><p>.com registration <b id="quoted">$16</b></p></div>
-  <button type="button" id="switch-view" aria-controls="internal partner">Preview partner quote</button>
+  <div id="partner" aria-live="polite" hidden><b>Partner quote</b><p>One year <b id="quoted">$16</b></p></div>
+  <button type="button" id="switch-view" aria-controls="internal partner" aria-expanded="false">Preview partner quote</button>
 </div>
 <p>Margin IQ supports eight currencies. The cost sheet stays in the browser, and PDF and Excel quotes show only the partner’s prices.</p>
+<figure class="screenshot"><a href="images/margin-iq.webp" target="_blank" rel="noopener" aria-label="Open full-size Margin IQ screenshot in a new tab"><img loading="lazy" width="1440" height="930" data-src="images/margin-iq.webp" alt="Margin IQ pricing grid with sample .com and .net registration, renewal, transfer and restore prices"></a><figcaption>Margin IQ with sample data. <a href="images/margin-iq.webp" target="_blank" rel="noopener">View full size ↗</a></figcaption></figure>
 <p class="tech">React · Vite · Tailwind CSS · SheetJS</p>
 <a class="source" href="https://github.com/vatsal594/Margin-IQ">View on GitHub <svg class="icon"><use href="#out"/></svg></a>
 </div>
 </article>
 <article class="project" id="campaigns">
-<a class="preview orange" href="#campaigns" aria-label="Open ResellerClub campaigns">
+<a class="preview orange" href="#campaigns" aria-label="Diwali Black Friday — ResellerClub campaigns">
 <div class="festival" aria-hidden="true">
   <div class="flyer">Diwali
     <svg viewBox="0 0 180 100"><g fill="#ffe88b"><path d="M17 12q0 12 10 13-10 1-10 13 0-12-10-13 10-1 10-13M159 2q0 18 14 19-14 1-14 19 0-18-14-19 14-1 14-19"/><circle cx="55" cy="27" r="3"/><circle cx="126" cy="13" r="3"/></g>
@@ -97,17 +104,17 @@
 <p>I designed and built the sale pages for two ResellerClub campaigns. The challenge was getting the right offer in front of resellers in each country.</p>
 <p>India and our global audience shared a helpdesk. A regional banner could have shown someone a deal they couldn’t use. I made one banner that worked for both audiences.</p>
 <p>I tested the pages on staging, managed the launches and restored the regular pricing afterward. Developers uploaded the control panel images, and support published the helpdesk banner.</p>
-<p class="tech">WordPress · HTML · CSS · Jira</p>
+<p>Both campaigns have ended. The illustration shows the two promotions using original artwork.</p><p class="tech">WordPress · HTML · CSS · Jira</p>
 </div>
 </article>
 <article class="project" id="growth">
-<a class="preview blue" href="#growth" aria-label="Open growth dashboard">
-<div class="chart" aria-hidden="true"><div><i></i>Daily overview</div><small>Visits and registrations</small>
+<a class="preview blue" href="#growth">
+<div class="chart"><div><i></i>Daily overview</div> <small>Visits and registrations</small>
 <svg viewBox="0 0 254 105"><path d="M0 90H255M0 55H255M0 20H255" stroke="#ffffff36" stroke-dasharray="4 4"/><path d="M0 60C24 60 20 23 48 37S75 59 97 38S119 8 140 23S168 56 194 27S217 11 247 9" stroke="#c8b6ff" stroke-width="4" fill="none"/><circle r="5" cx="247" cy="9" fill="#e2dcff"/><path d="M0 88Q25 76 40 85T88 73 127 70 169 63 207 56 247 48" stroke="#90e6d5" stroke-width="4" fill="none"/><circle r="5" cx="247" cy="48" fill="#90e6d5"/></svg></div></a>
 <div class="caption"><h3><a href="#growth">Growth dashboard<svg class="icon"><use href="#out"/></svg></a></h3><p>Website visits and domain registrations</p></div>
 <div class="detail">
 <p>When more people visited the website, were more people registering domains? Answering that question meant comparing two different reports.</p>
-<p>I reviewed how the site measured visits, then built a dashboard with AI assistance. It brings web analytics and registration records together in a daily view so the team can compare trends over the same dates.</p>
+<p>I audited the tracking, then used Python and SQL to bring registration records and Google Analytics data into one daily report. The team can compare both trends over the same dates without switching between reports.</p>
 <p>The dashboard is internal. The illustration uses sample data.</p>
 <p class="tech">Google Analytics 4 · Python · SQL</p>
 </div>

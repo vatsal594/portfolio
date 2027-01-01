@@ -21,6 +21,7 @@ price.oninput = () => {
   const profit = sale - 12;
   const money = n => '$' + n.toFixed(Number.isInteger(n) ? 0 : 2);
   document.querySelector('#amount').value = money(sale);
+  price.setAttribute('aria-valuetext', money(sale));
   document.querySelector('#profit').textContent = money(profit) + ' profit';
   document.querySelector('#margin').textContent = +(100 * profit / sale).toFixed(1) + '% margin';
 };
@@ -29,6 +30,7 @@ const internal = document.querySelector('#internal');
 const partner = document.querySelector('#partner');
 switchView.onclick = () => {
   const preview = partner.hidden;
+  switchView.setAttribute('aria-expanded', preview);
   internal.hidden = preview;
   partner.hidden = !preview;
   document.querySelector('#quoted').textContent = document.querySelector('#amount').value;
@@ -39,6 +41,22 @@ root.classList.add('ready');
 // Without dialog support the full project descriptions stay in the document.
 const modal = document.querySelector('dialog');
 if (modal.showModal) {
+  // Move one calculator between the two layouts to preserve its input and focus order.
+  const demo = document.querySelector('.example');
+  const live = document.querySelector('.live');
+  const slot = document.querySelector('.demo-slot');
+  const feature = document.querySelector('.featured');
+  live.append(demo);
+  feature.classList.add('interactive');
+  function placeDemo(inDialog) {
+    if (inDialog && demo.parentNode === live) {
+      live.style.minHeight = live.offsetHeight + 'px';
+      slot.append(demo);
+    } else if (!inDialog && demo.parentNode === slot) {
+      live.append(demo);
+      live.style.minHeight = '';
+    }
+  }
   const projects = new Map();
   const heading = document.createElement('h2');
   heading.id = 'project-title';
@@ -48,9 +66,12 @@ if (modal.showModal) {
 
   function showProject() {
     const project = projects.get(location.hash);
+    placeDemo(location.hash === '#margin-iq');
     if (project) {
       heading.textContent = project.title;
       body.replaceChildren(heading, project.detail);
+      const image = project.detail.querySelector('img[data-src]');
+      if (image && !image.hasAttribute('src')) image.src = image.dataset.src;
       if (!modal.open) modal.showModal();
       project.detail.scrollTop = 0;
     } else if (modal.open) {
@@ -81,7 +102,7 @@ if (modal.showModal) {
       history.replaceState(null, '', '#work');
       showProject();
       document.querySelector('#work').scrollIntoView({behavior:'instant'});
-      document.querySelector('.preview').focus({preventScroll: true});
+      document.querySelector('.caption a').focus({preventScroll: true});
     }
   }
   modal.querySelector('.close').onclick = dismiss;
