@@ -66,7 +66,7 @@ body:has(nav a[href="#experience"]:hover) .keys span,body:has(nav a[href="#work"
 @media(hover:hover){.hit:hover span{transform:translateY(-90%);opacity:1}}
 .crt{left:28%;top:12%;width:37%;height:55%}.plant{left:6%;top:28%;width:21%;height:38%}.radio{left:68%;top:54%;width:20%;height:22%}
 .lower,footer{border-top:1px solid var(--edge)}
-#work{padding:64px 0 92px}.also{border-top:1px solid var(--edge);margin-top:44px;padding-top:24px}.also p{max-width:60ch;margin:6px 0}.also .source{display:inline-flex;min-height:44px}
+#work{padding:64px 0 92px}
 .section-head{justify-content:space-between;margin-bottom:32px}
 h2{font:700 clamp(38px,4vw,62px)/1.1 PlusJakartaSans,Arial,sans-serif;letter-spacing:-.055em}
 .modes{border-radius:60px;border:1px solid var(--edge);padding:3px;gap:2px}
@@ -121,11 +121,6 @@ details[open] summary::after{content:'−'}
 .lower details p{font-size:clamp(16px,1.2vw,19px);margin-bottom:24px;max-width:58ch}
 .bio-title .cv:hover,summary:hover{color:var(--soft)}
 @media(max-width:780px){
- #about{display:grid;gap:0}
- .bio-title{display:contents}
- #about h2{grid-row:1}
- #about .bio{grid-row:2}
- .bio-title .cv{grid-row:3;justify-self:start}
 }
 @media(max-width:410px){nav .cv .icon{display:none}}
 @media(max-width:360px){header nav{gap:9px}header .brand{font-size:26px}header .theme{width:35px;height:35px;margin-left:8px}}
@@ -262,13 +257,8 @@ input[type=range]{accent-color:var(--violet);margin:8px 0 12px;min-height:40px}
 
 /* Navigation, experience and transitions */
 ::view-transition-old(root),::view-transition-new(root){animation:none}
-.play{color:var(--violet);font-weight:740;min-height:44px;display:block;text-decoration:underline;text-underline-offset:4px}.play[hidden]{display:none}
 #sections{display:flex;gap:inherit}
 .menu{display:none}
-.offtime p{display:flex;align-items:center;gap:16px}
-.offtime .icon{box-sizing:content-box;flex:none;background:var(--sky);color:var(--violet);border-radius:12px;padding:10px}
-.offtime p:nth-child(2) .icon{color:#146652;background:#cef6e8}
-.offtime p:last-child .icon{color:#9a3a0e;background:#ffdecc}
 .lower .dates,.lower .role{color:var(--violet);font-size:clamp(15px,1.2vw,18px);font-weight:680}
 .lower .dates{margin:0 0 5px}
 .timeline{list-style:none;padding:0;margin:32px 0 0 8px;font-weight:700;letter-spacing:-.025em}
@@ -367,4 +357,65 @@ dialog .screenshot img{max-height:200px;object-fit:cover;object-position:0 0}
 @media(prefers-reduced-motion:no-preference){
  .sale-art>div,dialog .detail{animation:enter .3s ease-out}
  .bars button::before{transition:background .2s}
+}
+
+/* MediCare: one small booking seen from both sides. */
+.also{display:grid;grid-template-columns:44% 51%;gap:5%;align-items:center;margin-top:clamp(36px,4vw,60px);padding:clamp(36px,4.4vw,68px);border-radius:26px;background:#cdeee2;color:#173c33}
+.also h3{font-size:clamp(36px,3.5vw,55px);line-height:1.12}
+.also p{font-size:clamp(16px,1.3vw,20px);line-height:1.6;margin:20px 0 0;max-width:35ch;letter-spacing:-.02em}
+.also .tech{font-size:14px;margin-top:14px}
+.also .source{color:inherit;min-height:44px;margin-top:12px}.also .source:hover{color:#0d5c48}
+.booking{width:100%;max-width:490px;margin:auto;background:var(--panel);color:var(--ink);border-radius:18px;padding:clamp(20px,2.6vw,38px);box-shadow:0 14px 46px -16px #1b57463b}
+.booking .side{font-size:15px;margin:0 0 12px;color:var(--soft)}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.times button{min-height:48px;border:1px solid var(--edge);border-radius:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.times button[aria-pressed=true]{background:var(--sky);border-color:var(--violet);color:var(--violet)}
+.visit{display:flex;align-items:center;gap:10px;min-height:48px;letter-spacing:-.02em}
+.visit em{font-style:normal;font-size:13px;font-weight:700;margin-left:auto;border-radius:8px;padding:4px 9px;background:#ffdecc;color:#8a330c}
+.visit.done em{background:#cef6e8;color:#146652}
+.times[hidden],.visit[hidden],html:not(.ready) .booking,.list+.also .booking{display:none}
+.book{width:100%;min-height:46px;margin-top:18px;border-radius:30px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700}
+.book:hover{background:var(--violet)}
+.list+.also{display:block;background:none;color:inherit;padding:18px 0;margin:0;border-radius:0;border-block:1px solid var(--edge)}
+.list+.also h3{font-size:clamp(24px,2vw,34px)}.list+.also .source:hover{color:var(--violet)}
+
+/* About, Beyond work and the ending each get their own shape. */
+#about{display:grid;grid-template-columns:36% 1fr;gap:0 5%}
+#about h2{font-size:clamp(24px,2vw,34px);grid-column:1/-1}
+#about .statement{grid-column:1/-1;color:var(--ink);font-size:clamp(31px,4.5vw,70px);line-height:1.13;font-weight:700;letter-spacing:-.055em;max-width:19em;margin:18px 0 clamp(28px,4vw,60px);text-wrap:balance}
+#about .cv{margin-top:0}
+.offtime{display:grid;grid-template-columns:1fr 1fr;position:relative;background:#5546ad;color:#fff;border-radius:26px;padding:clamp(14px,1.6vw,24px)}
+.end{position:relative;border:3px solid #ffffffd9;padding:clamp(24px,4vw,60px);min-height:clamp(330px,31vw,460px);display:flex;flex-direction:column;justify-content:end;align-items:flex-start}
+.end+.end{border-left:0}
+.end:first-child::after{content:"";position:absolute;z-index:1;right:-4px;top:-22px;bottom:-22px;width:6px;border-radius:4px;background:var(--ink)}
+.night .end:first-child::after{background:#fff}
+.end h2{margin-bottom:auto}
+.end p{display:flex;align-items:center;gap:14px;font-size:clamp(18px,1.45vw,23px);line-height:1.5;letter-spacing:-.025em;margin-top:16px;max-width:24em}
+.end p .icon{flex:none;box-sizing:content-box;padding:10px;border-radius:12px;background:#ffffff24}
+.bat{width:clamp(120px,13vw,190px);margin:0 0 auto auto;overflow:visible}
+.play{margin-top:20px;min-height:50px;padding:0 24px;border-radius:30px;background:#fff;color:#242135;font-weight:740;letter-spacing:-.025em}
+.play:hover{background:#ffdecc}.play[hidden]{display:none}
+.offtime .game{grid-column:1/-1;margin-top:clamp(14px,1.6vw,24px);color:var(--ink)}
+#contact,footer{position:relative}
+#contact{display:grid;grid-template-columns:50% 50%;align-items:center;margin-top:clamp(64px,7vw,110px);padding-top:clamp(40px,4vw,70px)}
+#contact::before,footer::before{content:"";position:absolute;inset:0;background:var(--sky);box-shadow:0 0 0 100vw var(--sky);clip-path:inset(0 -100vw);z-index:-1}
+#contact h2{font-size:clamp(64px,8.2vw,128px);font-weight:800;line-height:1;white-space:nowrap}
+#contact p{font-size:clamp(18px,1.45vw,23px);line-height:1.58;letter-spacing:-.025em;color:var(--soft);max-width:30em;margin-top:26px}
+.contacts{align-items:center}.contacts .profile{font-size:clamp(17px,1.3vw,20px);margin:0;letter-spacing:-.035em}
+.contacts .pill:hover{color:var(--bg)}
+footer::before{top:-1px}
+.goodbye[hidden]{display:none}
+.goodbye{width:106%;margin:0 0 -3%}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.bat{transition:transform .3s cubic-bezier(.2,.8,.2,1);transform-origin:80% 80%}.ball{transition:transform .3s}.end:hover .bat{transform:rotate(-14deg)}.end:hover .ball{transform:translate(20px,-26px)}}
+@media(max-width:950px){.also{grid-template-columns:39% 57%;gap:4%;padding:28px}}
+@media(max-width:780px){
+ .also{display:block;border-radius:20px;padding:clamp(18px,5vw,34px)}.also p{margin-top:14px;max-width:50ch}.booking{max-width:none;margin-top:16px;padding:18px}
+ #about{display:block}#about .cv{margin-bottom:12px}
+ .offtime{grid-template-columns:1fr;border-radius:20px}.end{min-height:0;padding:24px 20px}
+ .end+.end{border-left:3px solid #ffffffd9;border-top:0;padding-top:34px}
+ .end:first-child::after{inset:auto -22px -4px;width:auto;height:6px}
+ .end h2{margin-bottom:22px}.bat{width:104px;margin:0 0 4px}
+ #contact{display:block;margin-top:56px;padding-top:54px}#contact p{margin-top:18px}
+ #contact h2{font-size:clamp(58px,17vw,100px)}
+ .goodbye{width:min(109%,535px);margin:22px auto 0;left:-4%}
 }

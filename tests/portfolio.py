@@ -56,6 +56,21 @@ def check_evidence(page):
     page.keyboard.press('Escape')
     expect(page.locator('.proof')).to_be_focused()
 
+def check_booking(page):
+    # The chosen time carries over from the patient to the doctor, then the demo resets.
+    page.locator('.times button').last.click()
+    book = page.locator('.book')
+    book.click()
+    expect(page.locator('.times')).to_be_hidden()
+    expect(page.locator('.visit')).to_contain_text('16:00')
+    expect(page.locator('.visit em')).to_have_text('Booked')
+    expect(book).to_be_focused()
+    book.click()
+    expect(page.locator('.visit em')).to_have_text('Completed')
+    book.click()
+    expect(page.locator('.visit')).to_be_hidden()
+    expect(page.locator('.times button').last).to_have_attribute('aria-pressed','true')
+
 def capture(page, name):
     if os.getenv("CAPTURES"):
         page.screenshot(path=f"{os.environ['CAPTURES']}/{name}.png", full_page=True)
@@ -74,13 +89,14 @@ with sync_playwright() as pw:
         assert page.evaluate("document.querySelector('img').naturalWidth > 0")
         size = page.evaluate('performance.getEntriesByType("resource").concat(performance.getEntriesByType("navigation")).reduce((sum,e)=>sum+e.encodedBodySize,0)')
         print(w, 'bytes including HTML', size)
-        assert size < (165000 if mobile else 260000)
+        assert size < (172000 if mobile else 266000)
         assert page.evaluate('performance.getEntriesByType("resource").every(e => e.name.startsWith(location.origin))')
         assert json.loads(page.locator('script[type="application/ld+json"]').text_content())['name'] == 'Vatsal Savani'
         assert page.locator('[property="og:image"]').get_attribute('content').endswith('/images/share.jpg')
         assert not page.evaluate("performance.getEntriesByType('resource').some(e=>e.name.endsWith('margin-iq.webp'))")
         capture(page, w)
         check_evidence(page)
+        check_booking(page)
         price = page.locator('.live input')
         price.press('Home')
         expect(page.locator('#margin')).to_have_text('0% margin')
@@ -128,7 +144,7 @@ with sync_playwright() as pw:
         page.reload()
         expect(page.locator('.theme')).to_have_attribute("aria-pressed","true")
         capture(page, str(w)+'dark')
-        page.locator('.pill').click()
+        page.locator('.actions .pill').click()
         expect(page).to_have_url(url+'#work')
         page.get_by_label("List view").click()
         expect(page.locator('.cards')).to_have_class('cards list')
@@ -182,7 +198,9 @@ with sync_playwright() as pw:
         page.goto(url)
         check(page)
         if js:
-            expect(page.locator('.studio')).to_be_hidden()
+            expect(page.locator('.studio').first).to_be_hidden()
+            page.locator('#contact').scroll_into_view_if_needed()
+            expect(page.locator('.goodbye')).to_be_hidden()
             for link in page.locator('h3 a').all():
                 link.click()
                 expect(page.locator('dialog')).to_be_visible()
@@ -196,6 +214,7 @@ with sync_playwright() as pw:
             expect(page.locator('.modes')).to_be_hidden()
             expect(page.locator('.theme')).to_be_hidden()
             expect(page.locator('.example')).to_be_hidden()
+            expect(page.locator('.booking')).to_be_hidden()
             expect(page.locator('.detail')).to_have_count(3)
             for item in page.locator('.detail').all():
                 expect(item).to_be_visible()

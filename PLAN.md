@@ -13,6 +13,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 - [x] Add a guided 3D desk tour, night lighting, a playable table tennis rally, a theme reveal and layered project art.
 - [x] Show each project on the desk computer and open its case study from there.
 - [x] Prompt visitors to tap the computer, opening the projects in 3D in one step.
+- [x] Redesign the lower half: a bookable MediCare sample, a large About statement, a table tennis table for Beyond work and a desk ending. Page-weight limits rose to 172,000 bytes on phones and 266,000 on desktop. Built on `lower-page`, pending deployment.
 - [x] List MediCare under Selected work with a link to its code. A working demo comes later.
 - [x] Improve section transitions and test keyboard, touch and reduced motion.
 - [ ] Verify on physical Android and iPhone devices. Browser emulation is tracked separately.
