@@ -98,6 +98,7 @@ if (modal.showModal) {
     placeDemo(location.hash === '#margin-iq');
     if (project) {
       heading.textContent = project.title;
+      modal.dataset.project = location.hash.slice(1);
       pager.querySelector('span').textContent = (order.indexOf(location.hash)+1)+' / '+order.length;
       body.replaceChildren(heading, project.detail);
       const image = project.detail.querySelector('img[data-src]');
@@ -358,3 +359,22 @@ book.onclick = () => {
   visit.querySelector('em').textContent = state;
   visit.querySelector('span').textContent = times.querySelector('[aria-pressed=true]').textContent;
 };
+
+// Mark the section being read. Sections outside the menu clear the mark.
+const places = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    const link = header.querySelector('#sections a[href="#' + target.id + '"]');
+    if (isIntersecting) link?.setAttribute('aria-current', 'location');
+    else link?.removeAttribute('aria-current');
+  }
+}, {rootMargin:'-40% 0px -59%'});
+document.querySelectorAll('main > section[id]').forEach(section => places.observe(section));
+
+// The face follows visitors once they leave the desk. It loads only when needed.
+const leave = new IntersectionObserver(desks => {
+  if (desks.at(-1).intersectionRatio > .25) return;
+  leave.disconnect();
+  try { if (sessionStorage.getItem('studio-buddy') === 'off') return; } catch {}
+  import('./buddy.js').then(buddy => buddy.start()).catch(() => {});
+}, {threshold:[0, .25]});
+leave.observe(scene);
