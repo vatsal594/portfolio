@@ -38,6 +38,24 @@ def check_resume(page):
         summary.click()
         expect(page.locator('details[open]')).to_have_count(0)
 
+def check_evidence(page):
+    # A result and its attribution are readable before scrolling, even on a short phone.
+    size = page.viewport_size
+    for w, h in ([(320,568),(390,664)] if size['width'] < 600 else [(1440,900)]):
+        page.set_viewport_size({'width':w, 'height':h})
+        page.evaluate('scrollTo(0,0)')
+        expect(page.locator('.proof')).to_be_in_viewport(ratio=1)
+        expect(page.locator('.proof')).to_contain_text('by my estimate')
+        assert page.locator('.proof').bounding_box()['height'] >= 44
+    page.set_viewport_size(size)
+    for outcome in page.locator('summary small').all():
+        expect(outcome).to_be_visible()
+    page.locator('.proof').click()
+    expect(page.locator('dialog h2')).to_have_text('Margin IQ')
+    expect(page.locator('dialog .timing + p')).to_be_in_viewport(ratio=1)
+    page.keyboard.press('Escape')
+    expect(page.locator('.proof')).to_be_focused()
+
 def capture(page, name):
     if os.getenv("CAPTURES"):
         page.screenshot(path=f"{os.environ['CAPTURES']}/{name}.png", full_page=True)
@@ -62,6 +80,7 @@ with sync_playwright() as pw:
         assert page.locator('[property="og:image"]').get_attribute('content').endswith('/images/share.jpg')
         assert not page.evaluate("performance.getEntriesByType('resource').some(e=>e.name.endsWith('margin-iq.webp'))")
         capture(page, w)
+        check_evidence(page)
         price = page.locator('.live input')
         price.press('Home')
         expect(page.locator('#margin')).to_have_text('0% margin')
