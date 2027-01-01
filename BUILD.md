@@ -6,7 +6,7 @@ The complete static site lives in `site/`. It needs no installation, compilation
 
 LinkedIn is the main contact route. Before publishing, confirm role wording, the LinkedIn destination and employer approval for the work summaries. Serve only the contents of `site/`, including the font licenses.
 
-The navigation and About section link to a one-page résumé in `site/Vatsal-Savani.pdf`. It downloads on demand. To edit it, update the public text in `art/resume.py` and run `python3 art/resume.py` with FontTools and ReportLab installed. Keep the original upload outside the site and the source archive.
+The navigation and About section link to a two-page résumé in `site/Vatsal-Savani.pdf`. It downloads on demand. It is exported from a public copy of Vatsal’s Word résumé. Before replacing it, remove the phone number, email, client details and company financial figures. Keep the original outside this repository.
 
 ## Optional checks and artwork
 
@@ -14,7 +14,7 @@ Run `python3 tests/portfolio.py` with Python Playwright and Chromium installed. 
 
 To regenerate the artwork, use `WIDTH=1500 SAMPLES=22 blender -b --python art/studio.py` in the root and then `sh art/optimize.sh studio.png` with ImageMagick. The page chooses one of the two WebP renders for the poster. If the camera moves, realign the SVG face and navigation targets.
 
-Plus Jakarta Sans and Caveat are local Google Fonts subsets under the SIL Open Font License. Manrope is embedded in the résumé. Font sources and their licenses are under `art/font-sources/` and `site/fonts/`. The Caveat subset covers the handwritten greeting and the desk annotation. Extend it when changing those strings.
+Plus Jakarta Sans and Caveat are local Google Fonts subsets under the SIL Open Font License. Font sources and their licenses are under `art/font-sources/` and `site/fonts/`. The Caveat subset covers the handwritten greeting and the desk annotation. Extend it when changing those strings.
 
 Run `python3 art/share.py` to regenerate the social image from the current website. Run `python3 tests/accessibility.py /path/to/axe.min.js` for the optional automated WCAG checks with axe-core 4.14.1. The accessibility scan opens the 3D viewer and requires WebGL. Both use Playwright with Chromium.
 

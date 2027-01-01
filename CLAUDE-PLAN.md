@@ -50,7 +50,7 @@ Not inspected: a physical phone, a screen reader, Search Console, LinkedIn messa
 
 - **Change:** add one contact route that does not need LinkedIn. A dedicated email alias is the simplest. A form would need a third-party service and a privacy note.
 - **Evidence:** the contact row above. The public résumé also lists only LinkedIn and GitHub.
-- **Files:** `site/index.html`, `art/resume.py`, `site/Vatsal-Savani.pdf`, `tests/portfolio.py`
+- **Files:** `site/index.html`, `site/Vatsal-Savani.pdf`, `tests/portfolio.py`
 - **Phase:** fills a gap in the four phases. **Effort:** small. **Risk:** medium, because a published address attracts spam and cannot be fully withdrawn.
 - **Acceptance:** from a phone without LinkedIn, a visitor can start a message in two taps, and a test message arrives.
 - **Rollback:** remove the link and retire the alias.
