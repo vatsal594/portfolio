@@ -1,0 +1,138 @@
+"""Smoke tests. Run with Python Playwright and Chromium. No web connection needed."""
+import os
+import shutil
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from playwright.sync_api import sync_playwright, expect
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+site = Path(__file__).resolve().parents[1] / "site"
+server = ThreadingHTTPServer(("127.0.0.1",0), partial(Handler, directory=str(site)))
+Thread(target=server.serve_forever, daemon=True).start()
+url = f"http://127.0.0.1:{server.server_port}/"
+
+def check(page):
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.viewport_size
+    assert page.locator('header').evaluate('el => el.scrollWidth <= el.clientWidth + 2')
+    assert page.locator('.profile').last.get_attribute("href") == 'https://github.com/vatsal594'
+    for profile in ['.profile', '.network']:
+        assert page.locator(profile).first.get_attribute('href') == 'https://www.linkedin.com/in/vatsalsavanicodes/'
+
+def check_resume(page):
+    assert not page.evaluate("performance.getEntriesByType('resource').some(e => e.name.endsWith('.pdf'))")
+    for link in page.locator('.cv').all():
+        with page.expect_download(timeout=5000) as event:
+            link.click()
+        file = event.value
+        assert file.suggested_filename == 'Vatsal-Savani.pdf'
+        assert file.path().read_bytes() == (site / file.suggested_filename).read_bytes()
+    for summary in page.locator('summary').all():
+        summary.click()
+        expect(page.locator('details[open] p')).to_be_visible()
+        summary.click()
+        expect(page.locator('details[open]')).to_have_count(0)
+
+def capture(page, name):
+    if os.getenv("CAPTURES"):
+        page.screenshot(path=f"{os.environ['CAPTURES']}/{name}.png", full_page=True)
+
+with sync_playwright() as pw:
+    errors = []
+    b = pw.chromium.launch(executable_path=shutil.which('chromium'))
+    for w in [390, 1440]:
+        mobile = w < 600
+        page = b.new_page(viewport={"width":w,"height":844}, has_touch=mobile, is_mobile=mobile, reduced_motion='reduce')
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(url)
+        page.evaluate('document.fonts.ready')
+        check(page)
+        assert page.evaluate("document.getAnimations().length===0")
+        assert page.evaluate("document.querySelector('img').naturalWidth > 0")
+        print(w, 'bytes including HTML',page.evaluate('performance.getEntriesByType("resource").concat(performance.getEntriesByType("navigation")).reduce((sum,e)=>sum+e.encodedBodySize,0)'))
+        capture(page, w)
+        check_resume(page)
+        page.locator('.theme').click()
+        page.reload()
+        expect(page.locator('.theme')).to_have_attribute("aria-pressed","true")
+        capture(page, str(w)+'dark')
+        page.locator('.pill').click()
+        expect(page).to_have_url(url+'#work')
+        page.get_by_label("List view").click()
+        expect(page.locator('.cards')).to_have_class('cards list')
+        check(page)
+        page.locator('.preview').first.focus()
+        page.keyboard.press('Enter')
+        expect(page.locator('dialog')).to_be_visible()
+        page.locator('#price').focus()
+        page.keyboard.press('ArrowRight')
+        expect(page.locator('#amount')).to_have_text('$16.50')
+        expect(page.locator('#margin')).to_have_text('27.3% margin')
+        capture(page, str(w)+'modal')
+        page.locator('#switch-view').click()
+        expect(page.locator('#quoted')).to_have_text('$16.50')
+        expect(page.locator('#internal')).to_be_hidden()
+        page.locator('#switch-view').click()
+        expect(page.locator('#price')).to_be_visible()
+        page.keyboard.press('Escape')
+        expect(page.locator('dialog')).to_be_hidden()
+        expect(page.locator('.preview').first).to_be_focused()
+        page.go_forward()
+        expect(page.locator('dialog')).to_be_visible()
+        page.locator('.close').click()
+        expect(page.locator('dialog')).to_be_hidden()
+        page.get_by_label("Grid view").click()
+        for n, name in enumerate(['Margin IQ','ResellerClub','Growth dashboard']):
+            page.locator('h3 a').nth(n).click()
+            expect(page.locator('dialog h2')).to_have_text(name)
+            if n == 0:
+                assert page.locator('dialog .source').get_attribute('href') == 'https://github.com/vatsal594/Margin-IQ'
+            page.go_back()
+            expect(page.locator('dialog')).to_be_hidden()
+        page.locator('.story').click()
+        expect(page.locator('dialog h2')).to_have_text('Margin IQ')
+        page.keyboard.press('Escape')
+        expect(page.locator('.story')).to_be_focused()
+        page.goto(url+'#growth')
+        expect(page.locator('dialog')).to_be_visible()
+        page.mouse.click(2,2)
+        expect(page).to_have_url(url+'#work')
+        for width in [320,360,412,480,540,768,781,900,1024,1280,1920]:
+            page.set_viewport_size({"width":width, "height":800})
+            check(page)
+        for sel,target in [('.crt','work'),('.plant','about'),('.radio','contact')]:
+            page.locator(sel).click()
+            expect(page).to_have_url(url+'#'+target)
+        page.close()
+    for js in [True,False]:
+        page = b.new_page(viewport={"width":320,"height":640},java_script_enabled=js, reduced_motion='reduce')
+        page.route('**/*.webp',lambda route:route.abort())
+        page.goto(url)
+        check(page)
+        if js:
+            expect(page.locator('.studio')).to_be_hidden()
+            for link in page.locator('h3 a').all():
+                link.click()
+                expect(page.locator('dialog')).to_be_visible()
+                page.locator('dialog .detail').evaluate('el => el.scrollTop = el.scrollHeight')
+                expect(page.locator('.close')).to_be_in_viewport()
+                assert page.locator('dialog').evaluate("el => el.scrollWidth <= el.clientWidth")
+                page.locator('.close').click()
+                expect(page.locator('dialog')).to_be_hidden()
+        else:
+            check_resume(page)
+            expect(page.locator('.modes')).to_be_hidden()
+            expect(page.locator('.theme')).to_be_hidden()
+            expect(page.locator('.example')).to_be_hidden()
+            expect(page.locator('.detail')).to_have_count(3)
+            for item in page.locator('.detail').all():
+                expect(item).to_be_visible()
+        page.close()
+    b.close()
+    assert not errors, errors
+    print("Passed")
+server.shutdown()
