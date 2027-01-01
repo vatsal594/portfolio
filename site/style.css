@@ -533,3 +533,4 @@ html:not(.ready) header{position:relative;top:0}
  .end h2,.end h3,.facts{background:#5546ad;padding:6px 12px}
  .facts{min-height:0}.gear{width:200px}
 }
+.road li .grade{margin-top:10px;font-weight:720;color:#242135}
