@@ -278,7 +278,7 @@ export async function start(desk, stop, signal) {
   on(canvas,'pointermove',e=>{
     if (!drag && e.pointerType==='mouse') {
       const link=pick(e);
-      const label=!link ? hint : link!==stops[0].link ? 'Open '+link.textContent : tour===0 ? 'Show next project' : 'Show projects';
+      const label=!link ? hint : link!==stops[0].link ? 'Open '+link.textContent.toLowerCase() : tour===0 ? 'Show next project' : 'Show projects';
       if (status.textContent!==label) status.textContent=label;
       canvas.style.cursor=link?'pointer':'grab';
       return;
@@ -334,5 +334,7 @@ export async function start(desk, stop, signal) {
   },{once:true});
   resize();
   if (desk.classList.contains('tuning')) meter();
-  turn(yaw+.16);
+  // The Tap me prompt goes straight to the projects.
+  if ('show' in desk.dataset) { delete desk.dataset.show; setTour(0); }
+  else turn(yaw+.16);
 }

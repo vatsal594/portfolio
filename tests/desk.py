@@ -97,6 +97,8 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
             start.click()
             expect(page.locator('.desk-tools [role=status]')).to_contain_text('unavailable')
             expect(page.locator('picture')).to_be_visible()
+            page.locator('.crt').click()
+            expect(page).to_have_url(url+'#work')
             page.close()
             print('Touch' if mobile else 'Mouse', 'desk passed')
         assert not errors,errors

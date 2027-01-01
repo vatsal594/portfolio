@@ -32,7 +32,8 @@ No code, models or artwork were copied from these projects.
 3. **Night desk.** Dark mode dims the 3D room, and the screen lights the keyboard.
 4. **Theme reveal.** The new theme opens in a circle from the button.
 5. **Computer screen.** The desk computer swaps its face for an amber version of each project, through a burst of static. The case study opens from it and closes back to it, so the fun part leads to the work.
-6. **Layered project art.** On desktop the cards lean towards the pointer and their parts sit at different depths.
+6. **Tap me.** The handwritten note now invites a tap on the computer, which goes straight to the projects in 3D.
+7. **Layered project art.** On desktop the cards lean towards the pointer and their parts sit at different depths.
 
 The fade-up on every section was removed. It is the most common effect on template portfolios, and the page feels faster without it.
 
@@ -45,6 +46,5 @@ The fade-up on every section was removed. It is the most common effect on templa
 
 ## Ideas for later
 
-- Add a small prompt on the static illustration, so more people find the 3D desk.
 - Model a pickleball paddle for the desk in Blender.
 - Play the game’s ball sounds, off by default.

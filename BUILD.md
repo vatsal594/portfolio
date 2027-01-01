@@ -40,7 +40,7 @@ The committed viewer uses OGL 1.0.11 (Unlicense) and esbuild. To edit it, run `n
 
 **Take the tour** flies the camera to the four props with a short caption and a link to each section. With reduced motion the camera jumps instead. In dark mode the scene dims and the screen lights the keyboard. Edit the stops in `art/desk.js`.
 
-Tap the computer to show a project on its screen, and tap again for the next one. The pictures are drawn on a canvas by `art/screen.js` and use sample data. The screen remembers the case study read last. Keep the project names there the same as the headings in `site/index.html`.
+The **Tap me** note on the illustration points to the computer, which opens the 3D view with a project on screen. If 3D is unavailable it links to Work. In the 3D view, tap the computer to show a project on its screen, and tap again for the next one. The pictures are drawn on a canvas by `art/screen.js` and use sample data. The screen remembers the case study read last. Keep the project names there the same as the headings in `site/index.html`.
 
 ## Table tennis
 

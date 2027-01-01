@@ -172,7 +172,7 @@ with sync_playwright() as pw:
         for width in [320,360,412,480,540,768,781,900,1024,1280,1920]:
             page.set_viewport_size({"width":width, "height":800})
             check(page)
-        for sel,target in [('.crt','work'),('.plant','about'),('.radio','contact')]:
+        for sel,target in [('.plant','about'),('.radio','contact')]:
             page.locator(sel).click()
             expect(page).to_have_url(url+'#'+target)
         page.close()

@@ -2,7 +2,7 @@
 
 [Visit the portfolio](https://vatsal594.github.io/portfolio/)
 
-A mobile-first portfolio about domain and hosting partnerships. Tap the monitor for projects, the keyboard for experience, the plant for a biography or the radio for contact links. Choose **Explore in 3D** to rotate the desk or take a tour of it, and try a rally of table tennis in Beyond Work.
+A mobile-first portfolio about domain and hosting partnerships. Tap the computer to see projects on its screen, the keyboard for experience, the plant for a biography or the radio for contact links. Choose **Explore in 3D** to rotate the desk or take a tour of it, and try a rally of table tennis in Beyond Work.
 
 The case studies let visitors price a domain and preview a quote, compare seasonal promotions, and explore a week of sample traffic and registration data.
 
