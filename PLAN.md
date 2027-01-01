@@ -13,6 +13,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 - [x] Add a guided 3D desk tour, night lighting, a playable table tennis rally, a theme reveal and layered project art.
 - [x] Show each project on the desk computer and open its case study from there.
 - [x] Prompt visitors to tap the computer, opening the projects in 3D in one step.
+- [x] Add the computer's face as a companion between the first and last desk. It loads after the hero, reacts to the demos and can be hidden for the visit. Built on `story-cards`, pending deployment.
 - [x] Keep the navigation in view, mark the current section, add a matching 404 page and serve the desk as AVIF with a WebP fallback. Page-weight limits are now 140,000 bytes on phones and 180,000 on desktop. Built on `story-cards`, pending deployment.
 - [x] Turn the career stories into illustrated cards and give each case study its own color. Built on `story-cards`, pending deployment.
 - [x] Redesign the lower half: a bookable MediCare sample, a large About statement, a table tennis table for Beyond work and a desk ending. Page-weight limits rose to 172,000 bytes on phones and 266,000 on desktop.

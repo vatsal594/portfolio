@@ -369,3 +369,12 @@ const places = new IntersectionObserver(entries => {
   }
 }, {rootMargin:'-40% 0px -59%'});
 document.querySelectorAll('main > section[id]').forEach(section => places.observe(section));
+
+// The face follows visitors once they leave the desk. It loads only when needed.
+const leave = new IntersectionObserver(desks => {
+  if (desks.at(-1).intersectionRatio > .25) return;
+  leave.disconnect();
+  try { if (sessionStorage.getItem('studio-buddy') === 'off') return; } catch {}
+  import('./buddy.js').then(buddy => buddy.start()).catch(() => {});
+}, {threshold:[0, .25]});
+leave.observe(scene);
