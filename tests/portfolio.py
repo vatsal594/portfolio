@@ -89,7 +89,7 @@ with sync_playwright() as pw:
         assert page.evaluate("document.querySelector('img').naturalWidth > 0")
         size = page.evaluate('performance.getEntriesByType("resource").concat(performance.getEntriesByType("navigation")).reduce((sum,e)=>sum+e.encodedBodySize,0)')
         print(w, 'bytes including HTML', size)
-        assert size < (172000 if mobile else 266000)
+        assert size < (176000 if mobile else 269000)
         assert page.evaluate('performance.getEntriesByType("resource").every(e => e.name.startsWith(location.origin))')
         assert json.loads(page.locator('script[type="application/ld+json"]').text_content())['name'] == 'Vatsal Savani'
         assert page.locator('[property="og:image"]').get_attribute('content').endswith('/images/share.jpg')
@@ -116,6 +116,7 @@ with sync_playwright() as pw:
         expect(price).to_have_value('36')
         page.locator('.open-study').click()
         page.locator('.pager .next').click()
+        expect(page.locator('dialog')).to_have_attribute('data-project','campaigns')
         expect(page.locator('dialog h2')).to_have_text('ResellerClub')
         page.locator('.choices button').last.click()
         expect(page.locator('.sale-art .ticket')).to_be_visible()

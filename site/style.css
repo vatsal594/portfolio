@@ -107,14 +107,8 @@ h3{font-size:clamp(24px,2vw,34px);letter-spacing:-.05em}
 .bio-title .cv{display:inline-flex;align-items:center;gap:8px;min-height:46px;margin-top:20px;font-weight:740;letter-spacing:-.03em}
 .bio-title .cv span{font-size:11px;letter-spacing:.04em;border:1px solid var(--edge);padding:2px 5px;border-radius:4px;color:var(--soft)}
 .bio-title .cv .icon{width:18px}
-.stories{margin-top:30px}
-details{border-top:1px solid var(--edge)}
-details:last-child{border-bottom:1px solid var(--edge)}
 summary{cursor:pointer;list-style:none;display:flex;gap:16px;align-items:center;justify-content:space-between;font-size:clamp(17px,1.4vw,22px);line-height:1.35;font-weight:725;letter-spacing:-.035em;padding:21px 0}
 summary::-webkit-details-marker{display:none}
-summary .icon{flex:none;width:37px;height:37px;padding:8px;border-radius:50%;color:var(--violet);background:var(--sky)}
-details:nth-child(2) summary .icon{background:#cef6e8;color:#146652}
-details:nth-child(3) summary .icon{background:#ffdecc;color:#9a3a0e}
 summary small{text-wrap:balance;display:block;margin-top:3px;font-size:15px;font-weight:550;letter-spacing:-.02em;color:var(--soft)}
 summary::after{margin-left:auto;content:'+';font-size:25px;line-height:1;font-weight:520}
 details[open] summary::after{content:'−'}
@@ -276,7 +270,6 @@ input[type=range]{accent-color:var(--violet);margin:8px 0 12px;min-height:40px}
 #partner small{font-size:14px;display:block;margin-top:16px}
 .career h3{font-size:clamp(26px,2.4vw,38px);line-height:1.3}
 .lower .role{margin-top:6px}
-.career .stories{margin-top:27px}
 @media(max-width:780px){
  #experience h2{margin-bottom:0}
  .timeline{margin:22px 0 10px 7px}
@@ -307,9 +300,6 @@ input[type=range]{accent-color:var(--violet);margin:8px 0 12px;min-height:40px}
 /* Case studies keep navigation within reach while the story scrolls. */
 .interactive-only{display:none}
 .narrative .lead,.timing{color:var(--ink);font-size:clamp(22px,2vw,30px);font-weight:750;line-height:1.24;letter-spacing:-.05em}
-.timing{display:flex;align-items:center;gap:14px;margin-bottom:18px}
-.timing strong:first-child{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--accent);text-decoration-thickness:2px}
-.timing strong:last-child{color:var(--violet)}
 dialog{width:min(94vw,1000px);max-width:none;padding:30px 32px 12px;max-height:92vh;max-height:92dvh}
 dialog[open] .body{max-height:calc(92vh - 109px);max-height:calc(92dvh - 109px)}
 dialog .detail{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:18px -8px 0;padding:6px 8px 14px;scrollbar-width:thin}
@@ -419,3 +409,44 @@ footer::before{top:-1px}
  #contact h2{font-size:clamp(58px,17vw,100px)}
  .goodbye{width:min(109%,535px);margin:22px auto 0;left:-4%}
 }
+
+/* Three career stories. Opening a card finishes its picture. */
+#experience{flex-wrap:wrap}
+#experience .stories{flex:0 0 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.8vw,28px);align-items:start;margin-top:clamp(36px,4vw,60px)}
+.stories details{border-radius:22px;background:#d8d2fa;color:#242135;overflow:hidden}
+.stories details:nth-child(2){background:#cdeee2}.stories details:nth-child(3){background:#ffd9c4}
+.stories summary{position:relative;flex-wrap:wrap;gap:8px 12px;padding:0 24px 22px;border-radius:22px;letter-spacing:-.04em;transition:none}
+.stories summary:hover{color:inherit}.stories summary:focus-visible{outline-offset:-4px;outline-color:#242135}
+.stories summary>span{flex:1;min-width:0}@media(min-width:901px){.stories summary>span{min-height:106px}}
+.stories summary small{color:#48435f;font-size:15px;margin-top:6px}
+.stories summary::after{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#242135;color:#fff;align-self:flex-end}
+.stories details p{color:#3b3650;padding:0 24px;margin-bottom:26px;font-size:17px}
+.art{flex:0 0 100%;width:100%;overflow:hidden;font-weight:750;font-size:17px;letter-spacing:-.03em;fill:#242135}
+.quarters,.pass{text-anchor:middle}
+.ticks{fill:none;stroke:#5c49be;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.2}.renew{stroke:#fff}
+[open] .ticks{opacity:1}
+[open] .price{transform:translateY(-58px)}
+.pass{transform:rotate(7deg);transform-origin:106px -30px}.two{transform:rotate(-5deg);transform-origin:214px -30px}
+[open] .pass{transform:translateX(-18px)}[open] .two{transform:translateX(18px)}
+@media(prefers-reduced-motion:no-preference){.price,.pass{transition:transform .6s cubic-bezier(.3,1.4,.5,1)}.ticks{transition:opacity .3s}.renew{transition-delay:.25s}}
+@media(max-width:900px){#experience .stories{grid-template-columns:1fr}.art{max-height:190px}}
+
+/* Each case study opens in its project's colour. */
+dialog{--tint:#efecff;width:min(94vw,1180px);background:var(--tint);padding:34px 40px 12px}
+dialog[data-project=campaigns]{--tint:#ffd9c4}dialog[data-project=growth]{--tint:#d8d2fa}
+.night dialog{--tint:#2b2547}.night dialog[data-project=campaigns]{--tint:#47281f}.night dialog[data-project=growth]{--tint:#302a58}
+dialog h2{font-size:24px}
+dialog .close,.pager .prev{background:var(--panel)}
+dialog .detail{gap:clamp(28px,4vw,56px);color:var(--ink);scrollbar-color:#8883 transparent}
+dialog .exhibit{background:var(--panel)}
+dialog .example{background:var(--bg)}
+.pager{border-color:#8884}
+.narrative .lead{font-size:clamp(28px,3.5vw,50px);line-height:1.08;text-wrap:balance}
+.narrative .lead+p{margin-top:26px}
+.timing{display:grid;gap:6px;margin-bottom:24px}
+.timing .icon{display:none}
+.timing strong{display:flex;align-items:center;min-height:clamp(38px,4.6vw,66px);border-radius:10px;padding-left:16px;font-size:clamp(20px,2.3vw,34px);background:#d2cbf5;color:#48435f}
+.timing strong:last-child{position:relative;width:16.67%;padding:0;background:#f35b26;color:var(--ink);white-space:nowrap}
+.timing strong:last-child{text-indent:calc(100% + 14px)}
+@media(prefers-reduced-motion:no-preference){dialog .timing strong{animation:fill .7s cubic-bezier(.2,.8,.2,1);transform-origin:0}@keyframes fill{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -200% 0 0)}}}
+@media(max-width:780px){dialog{width:min(96vw,550px);padding:20px 18px 8px}dialog h2{font-size:22px}dialog .detail{gap:18px}.narrative .lead+p{margin-top:0}}

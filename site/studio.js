@@ -98,6 +98,7 @@ if (modal.showModal) {
     placeDemo(location.hash === '#margin-iq');
     if (project) {
       heading.textContent = project.title;
+      modal.dataset.project = location.hash.slice(1);
       pager.querySelector('span').textContent = (order.indexOf(location.hash)+1)+' / '+order.length;
       body.replaceChildren(heading, project.detail);
       const image = project.detail.querySelector('img[data-src]');
