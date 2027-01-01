@@ -34,7 +34,7 @@ Not inspected: a physical phone, a screen reader, Search Console, LinkedIn messa
 
 ### 1. Put evidence where people look first
 
-**Status:** built and tested on `impact-evidence-first`. Not merged or deployed.
+**Status:** live since 1 January 2027, source `f8938b3`, deployment `6ebaa40`.
 
 - **Change:** a result with its attribution in the introduction, linked to the case study. An outcome under each work story title. Project captions that say what was done. On phones, the Margin IQ explanation now comes before the calculator.
 - **Evidence:** the second and fourth rows above.
@@ -79,7 +79,7 @@ Keep the visual language, plain HTML, CSS and JavaScript, local fonts, silent st
 
 ## Order of work
 
-1. Review, merge and deploy change 1.
+1. Done: review, merge and deploy change 1.
 2. Run the existing tests in GitHub Actions on each push. Small effort, low risk, no input needed. Accept when a deliberately broken test blocks the run.
 3. Physical phone check.
 4. Contact route, once chosen.
@@ -88,7 +88,6 @@ Keep the visual language, plain HTML, CSS and JavaScript, local fonts, silent st
 
 ## Needs Vatsal
 
-- Approval to merge and deploy.
 - A contact route, and whether an address may be public.
 - Two phones, approved participants, and a portrait if wanted.
 - Search Console access, and choices on analytics and a domain.

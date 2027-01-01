@@ -4,9 +4,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 
 [Live site](https://vatsal594.github.io/portfolio/) · [Source history](https://github.com/vatsal594/portfolio/commits/main) · [Published builds](https://github.com/vatsal594/portfolio/commits/gh-pages)
 
-**Latest update** · [Source 39671a0](https://github.com/vatsal594/portfolio/commit/39671a0) shipped in [Pages deployment deb4764](https://github.com/vatsal594/portfolio/actions/runs/53148062436). All 17 public files matched the build. Next, check the experience on physical phones and add an approved photo when available.
-
-**In review** · The `impact-evidence-first` branch puts results on the first screen. It is tested locally and not yet merged or deployed. [CLAUDE-PLAN.md](CLAUDE-PLAN.md) has the audit and the proposed order of work.
+**Latest update** · [Source f8938b3](https://github.com/vatsal594/portfolio/commit/f8938b3) shipped in [Pages deployment 6ebaa40](https://github.com/vatsal594/portfolio/actions/runs/53149991174). All 17 public files matched the build. It puts results on the first screen. Next, run the tests on every push and check the site on physical phones. [CLAUDE-PLAN.md](CLAUDE-PLAN.md) has the audit and order of work.
 
 ## Phase 1 · Polish the experience
 
@@ -22,7 +20,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 - [x] Write Beyond Work using personal details confirmed for publication.
 - [x] Guide visitors through a real project from the initial problem to the result. The Margin IQ example uses a $12 cost, a $20 price and a 40% margin.
 - [x] Highlight the estimated ten minutes saved per quote and the 18 event follow-ups. Keep partner data private.
-- [x] Show a result on the first screen, an outcome under each work story, and the Margin IQ explanation before the calculator on phones. Built on `impact-evidence-first`, pending deployment.
+- [x] Show a result on the first screen, an outcome under each work story, and the Margin IQ explanation before the calculator on phones.
 
 ## Phase 3 · Production readiness
 
@@ -72,7 +70,9 @@ The audit flagged oversized desk artwork. The page now chooses the 800 px render
 
 ### Evidence-first review · 1 January 2027
 
-Checked locally on `impact-evidence-first` with Chrome 149. The browser, touch desk and mouse desk tests passed. axe-core 4.14.1 found no violations in nine states. Page resources before compression measured 164,189 bytes at 390 px and 256,435 at 1440 px, within the limits of 165,000 and 260,000. The production build succeeded. Lighthouse was not rerun, and physical phones remain untested.
+Checked locally with Chrome 149 before release. The browser, touch desk and mouse desk tests passed. axe-core 4.14.1 found no violations in nine states. Page resources before compression measured 164,189 bytes at 390 px and 256,435 at 1440 px, within the limits of 165,000 and 260,000. The production build succeeded. Lighthouse was not rerun, and physical phones remain untested.
+
+After release, live checks at 320, 390 and 1440 px passed for the first-screen result, case study explanation, 40% quote, partner view and résumé download.
 
 ## Launch history
 
