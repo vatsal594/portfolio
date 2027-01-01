@@ -4,7 +4,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 
 [Live site](https://vatsal594.github.io/portfolio/) · [Source history](https://github.com/vatsal594/portfolio/commits/main) · [Published builds](https://github.com/vatsal594/portfolio/commits/gh-pages)
 
-**Latest update** · [Source dddc264](https://github.com/vatsal594/portfolio/commit/dddc264) shipped in [Pages deployment 7e27870](https://github.com/vatsal594/portfolio/actions/runs/53164377101). The lower half now has a bookable MediCare sample, a large About statement, a table tennis table and a desk ending. Next, add the MediCare demo link when one is ready. See [DESIGN-NOTES.md](DESIGN-NOTES.md) and [CLAUDE-PLAN.md](CLAUDE-PLAN.md).
+**Latest update** · [Source ca2fe8c](https://github.com/vatsal594/portfolio/commit/ca2fe8c) shipped in [Pages deployment d39187e](https://github.com/vatsal594/portfolio/actions/runs/53167132302). It adds illustrated career stories, colored case studies, navigation that stays in view, a 404 page, a lighter desk image and the computer companion. Next, let visitors ask the computer questions. See [DESIGN-NOTES.md](DESIGN-NOTES.md) and [CLAUDE-PLAN.md](CLAUDE-PLAN.md).
 
 ## Phase 1 · Polish the experience
 
@@ -13,9 +13,9 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 - [x] Add a guided 3D desk tour, night lighting, a playable table tennis rally, a theme reveal and layered project art.
 - [x] Show each project on the desk computer and open its case study from there.
 - [x] Prompt visitors to tap the computer, opening the projects in 3D in one step.
-- [x] Add the computer's face as a companion between the first and last desk. It loads after the hero, reacts to the demos and can be hidden for the visit. Built on `story-cards`, pending deployment.
-- [x] Keep the navigation in view, mark the current section, add a matching 404 page and serve the desk as AVIF with a WebP fallback. Page-weight limits are now 140,000 bytes on phones and 180,000 on desktop. Built on `story-cards`, pending deployment.
-- [x] Turn the career stories into illustrated cards and give each case study its own color. Built on `story-cards`, pending deployment.
+- [x] Add the computer's face as a companion between the first and last desk. It loads after the hero, reacts to the demos and can be hidden for the visit.
+- [x] Keep the navigation in view, mark the current section, add a matching 404 page and serve the desk as AVIF with a WebP fallback. Page-weight limits are now 140,000 bytes on phones and 180,000 on desktop.
+- [x] Turn the career stories into illustrated cards and give each case study its own color.
 - [x] Redesign the lower half: a bookable MediCare sample, a large About statement, a table tennis table for Beyond work and a desk ending. Page-weight limits rose to 172,000 bytes on phones and 266,000 on desktop.
 - [x] List MediCare under Selected work with a link to its code. A working demo comes later.
 - [x] Improve section transitions and test keyboard, touch and reduced motion.
