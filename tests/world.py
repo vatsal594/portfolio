@@ -30,6 +30,8 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.add_init_script("window.moved = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) moved += e.value }).observe({type:'layout-shift', buffered:true})")
+            # Move the mouse the moment a scene starts listening, before it has been measured.
+            page.add_init_script("const listen = window.addEventListener; window.addEventListener = function(type, ...rest) { listen.call(this, type, ...rest); if (type === 'pointermove') dispatchEvent(new PointerEvent(type, {pointerType:'mouse', clientX:200, clientY:200})) }")
             page.goto(url)
             page.wait_for_function("document.documentElement.dataset.world === 'ready'", timeout=30000)
             load = page.evaluate("[performance.getEntriesByType('navigation')[0].loadEventStart, performance.getEntriesByType('resource').find(e => e.name.endsWith('world.js')).startTime]")

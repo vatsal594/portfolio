@@ -70,7 +70,7 @@ export function floaters(host) {
     box = {left:box.left, top:box.top + scrollY};
   };
   if (!calm.matches) addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
+    if (!box || e.pointerType !== 'mouse') return;
     mouse.x = e.clientX / innerWidth - .5;
     mouse.y = e.clientY / innerHeight - .5;
     mouse.px = e.clientX - box.left;
