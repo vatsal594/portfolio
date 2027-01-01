@@ -66,7 +66,7 @@ body:has(nav a[href="#experience"]:hover) .keys span,body:has(nav a[href="#work"
 @media(hover:hover){.hit:hover span{transform:translateY(-90%);opacity:1}}
 .crt{left:28%;top:12%;width:37%;height:55%}.plant{left:6%;top:28%;width:21%;height:38%}.radio{left:68%;top:54%;width:20%;height:22%}
 .lower,footer{border-top:1px solid var(--edge)}
-#work{padding:64px 0 92px}
+#work{padding:64px 0 92px}.also{border-top:1px solid var(--edge);margin-top:44px;padding-top:24px}.also p{max-width:60ch;margin:6px 0}.also .source{display:inline-flex;min-height:44px}
 .section-head{justify-content:space-between;margin-bottom:32px}
 h2{font:700 clamp(38px,4vw,62px)/1.1 PlusJakartaSans,Arial,sans-serif;letter-spacing:-.055em}
 .modes{border-radius:60px;border:1px solid var(--edge);padding:3px;gap:2px}
