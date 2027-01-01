@@ -72,14 +72,12 @@ line(date, y, 10.5, "Bold", body, right - pdfmetrics.stringWidth(date, "Bold", 1
 line("Account Manager, Associate (Key Accounts)  /  ResellerClub and LogicBoxes", y + 18, 11)
 y = entry("Renewals and retention",
           "Manage relationships with domain resellers and registrars. Lead quarterly business reviews, negotiate pricing and plan renewals with partner teams.", y + 45)
-y = entry("Partner re-engagement",
-          "Reconnected with a partner after three years without contact. Reached the founder, set up a shared Slack channel and identified why business had slowed.", y)
 y = entry("Pricing and margins",
           "Traced losses on some domain extensions to exchange rate changes. Worked with pricing and marketing teams to adjust prices and restore a positive margin.", y)
 y = entry("Technical support",
           "Guide partners through API and OrderBox integrations. Coordinate with support, finance and engineering to resolve escalations.", y)
 y = entry("Partnership development",
-          "Researched potential partners for WordCamp Asia and ICANN 85. Helped the team arrange meetings and handled 18 follow-ups.", y)
+          "Researched potential partners for WordCamp Asia and ICANN 85. Helped the team arrange meetings and followed up after the events.", y)
 y = section("Selected work", y - 1)
 y = entry("Margin IQ",
           "Built a pricing tool with Claude Code that supports eight currencies, calculates margins and exports quotes to Excel or PDF. I estimate it cut quoting time from 12 minutes to 2.", y)

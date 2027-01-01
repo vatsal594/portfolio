@@ -91,4 +91,3 @@ Keep the visual language, plain HTML, CSS and JavaScript, local fonts, silent st
 - A contact route, and whether an address may be public.
 - Two phones, approved participants, and a portrait if wanted.
 - Search Console access, and choices on analytics and a domain.
-- Confirmation that Newfold Digital is comfortable with the work summaries. BUILD.md asks for this before publishing, and no record of it was found.

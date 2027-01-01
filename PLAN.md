@@ -19,7 +19,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 - [x] Show education, project work and the current role on a visual timeline.
 - [x] Write Beyond Work using personal details confirmed for publication.
 - [x] Guide visitors through a real project from the initial problem to the result. The Margin IQ example uses a $12 cost, a $20 price and a 40% margin.
-- [x] Highlight the estimated ten minutes saved per quote and the 18 event follow-ups. Keep partner data private.
+- [x] Highlight the estimated ten minutes saved per quote. Keep partner data private.
 - [x] Show a result on the first screen, an outcome under each work story, and the Margin IQ explanation before the calculator on phones.
 
 ## Phase 3 · Production readiness
