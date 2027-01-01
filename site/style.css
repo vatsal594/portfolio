@@ -374,6 +374,8 @@ dialog .screenshot img{max-height:200px;object-fit:cover;object-position:0 0}
 #contact::before,footer::before{content:"";position:absolute;inset:0;background:var(--sky);box-shadow:0 0 0 100vw var(--sky);clip-path:inset(0 -100vw);z-index:-1}
 #contact h2{font-size:clamp(64px,8.2vw,128px);font-weight:800;line-height:1;white-space:nowrap}
 #contact p{font-size:clamp(18px,1.45vw,23px);line-height:1.58;letter-spacing:-.025em;color:var(--soft);max-width:30em;margin-top:26px}
+.hello-row{display:flex;align-items:center;gap:26px;margin-top:30px}#contact .hello-row p{margin:0}
+.hello-face{flex:none;width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--panel);box-shadow:0 0 0 2px var(--violet)}
 .contacts{align-items:center}.contacts .profile{font-size:clamp(17px,1.3vw,20px);margin:0;letter-spacing:-.035em}
 .contacts .pill:hover{color:var(--bg)}
 footer::before{top:-1px}
@@ -385,6 +387,7 @@ footer::before{top:-1px}
  .also{display:block;border-radius:20px;padding:clamp(18px,5vw,34px)}.also p{margin-top:14px;max-width:50ch}.booking{max-width:none;margin-top:16px;padding:18px}
  #about{display:block}#about .cv{margin-bottom:12px}
  #contact{display:block;margin-top:56px;padding-top:54px}#contact p{margin-top:18px}
+ .hello-row{align-items:flex-start;gap:18px;margin-top:22px}.hello-face{width:64px;height:64px;margin:5px 0 0 2px}
  #contact h2{font-size:clamp(58px,17vw,100px)}
  .goodbye{width:min(109%,535px);margin:22px auto 0;left:-4%}
 }
