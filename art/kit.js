@@ -84,7 +84,7 @@ export function power() {
   engine.shadowMap.enabled = true;
   engine.shadowMap.type = PCFShadowMap;
   engine.setPixelRatio(1);
-  pace.quality = Math.min(devicePixelRatio, innerWidth < 800 ? 1.3 : 1.5);
+  pace.quality = pace.best = Math.min(devicePixelRatio, innerWidth < 800 ? 1.3 : 1.5);
   engine.domElement.addEventListener('webglcontextlost', () => {
     engine = null;
     document.querySelectorAll('.drawn').forEach(host => host.classList.remove('drawn'));
@@ -104,7 +104,7 @@ const busy = () => document.documentElement.classList.contains('gaming');
 export const studio = () => engine;
 
 // A stage draws only while it is on screen, the tab is open and something is moving.
-export function stage(host, {fov = 30, shadow = 0} = {}) {
+export function stage(host, {fov = 30, shadow = 0, sharp = false} = {}) {
   const scene = new Scene(), camera = new PerspectiveCamera(fov, 1, .1, 120);
   scene.environment = glow;
   scene.environmentIntensity = .55;
@@ -136,7 +136,9 @@ export function stage(host, {fov = 30, shadow = 0} = {}) {
     wake();
   }
   function draw() {
-    const w = Math.round(view.width * pace.quality), h = Math.round(view.height * pace.quality);
+    // A scene that rests most of the time can afford a finer picture.
+    const fine = sharp ? pace.quality / pace.best * Math.min(2, Math.max(1.5, devicePixelRatio)) : pace.quality;
+    const w = Math.round(view.width * fine), h = Math.round(view.height * fine);
     if (w > wideEdge || h > tallEdge) engine.setSize(wideEdge = Math.max(w, wideEdge), tallEdge = Math.max(h, tallEdge), false);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     else pen.clearRect(0, 0, w, h);
@@ -146,7 +148,7 @@ export function stage(host, {fov = 30, shadow = 0} = {}) {
       engine.setScissorTest(true);
     };
     // A scene can develop its own picture, for example with bloom and grading.
-    if (view.paint) view.paint(engine, w, h, frame, pace.quality);
+    if (view.paint) view.paint(engine, w, h, frame, fine);
     else { frame(); engine.render(scene, camera); }
     pen.drawImage(engine.domElement, 0, tallEdge - h, w, h, 0, 0, w, h);
   }

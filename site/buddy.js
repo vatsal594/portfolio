@@ -95,10 +95,12 @@ export function start() {
     if (out) settle(); else close();
     if (calm.matches || gone) return settle();
     const from = buddy.getBoundingClientRect();
-    const home = screen.getBoundingClientRect();
+    // The face lands on the phone that stands on the last desk.
+    const home = screen.querySelector('.talk'), box = home.getBoundingClientRect();
+    const at = name => parseFloat(getComputedStyle(home).getPropertyValue('--phone-' + name)) / 100;
     const away = !out && desks.goodbye
-      ? 'translate(' + (home.left + home.width*.417 - from.left - from.width/2) + 'px,'
-        + (home.top + home.height*.436 - from.top - from.height/2) + 'px) scale(' + home.width*.2/from.width + ')'
+      ? 'translate(' + (box.left + box.width*at('x') - from.left - from.width/2) + 'px,'
+        + (box.top + box.height*at('y') - from.top - from.height/2) + 'px) scale(' + box.width*at('w')/from.width + ')'
       : 'translateY(140%)';
     move = buddy.animate({transform: out ? [away, 'translateY(-14%)', 'none'] : ['none', away], opacity: out || !desks.goodbye ? 1 : [1, 1, .2]},
       {duration: out ? 520 : 480, easing:'cubic-bezier(.3,.8,.3,1)'});

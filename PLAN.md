@@ -21,6 +21,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 - [x] Add 3D scenes: floating domain keys, a pile to throw around, a career journey that follows the scroll, and a dumbbell and bat.
 - [x] Let visitors ask the computer six questions with written answers, and play eight notes. Inspired by the playful portfolios in emmabostian/developer-portfolios.
 - [x] Add the computer's face as a companion between the first and last desk. It loads after the hero, reacts to the demos and can be hidden for the visit.
+- [x] Trial: end the page with an evening desk (`art/talk.js`) whose lamp, keys, paper plane and shaker react. It builds only when the visitor is near, and a still picture covers the page without 3D.
 - [x] Keep the navigation in view, mark the current section, add a matching 404 page and serve the desk as AVIF with a WebP fallback. Page-weight limits are now 140,000 bytes on phones and 180,000 on desktop.
 - [x] Turn the career stories into illustrated cards and give each case study its own color.
 - [x] Redesign the lower half: a bookable MediCare sample, a large About statement, a table tennis table for Beyond work and a desk ending. Page-weight limits rose to 172,000 bytes on phones and 266,000 on desktop.

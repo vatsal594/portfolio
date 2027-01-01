@@ -371,7 +371,7 @@ dialog .screenshot img{max-height:200px;object-fit:cover;object-position:0 0}
 .play:hover{background:#ffdecc}.play[hidden]{display:none}
 .offtime .game{grid-column:1/-1;margin-top:clamp(14px,1.6vw,24px);color:var(--ink)}
 #contact,footer{position:relative}
-#contact{display:grid;grid-template-columns:50% 50%;align-items:center;margin-top:clamp(64px,7vw,110px);padding-top:clamp(40px,4vw,70px)}
+#contact{display:grid;grid-template-columns:45% 50%;gap:0 5%;align-items:center;margin-top:clamp(64px,7vw,110px);padding-top:clamp(40px,4vw,70px)}
 #contact::before,footer::before{content:"";position:absolute;inset:0;background:var(--sky);box-shadow:0 0 0 100vw var(--sky);clip-path:inset(0 -100vw);z-index:-1}
 #contact h2{font-size:clamp(64px,8.2vw,128px);font-weight:800;line-height:1;white-space:nowrap}
 #contact p{font-size:clamp(18px,1.45vw,23px);line-height:1.58;letter-spacing:-.025em;color:var(--soft);max-width:30em;margin-top:26px}
@@ -379,7 +379,19 @@ dialog .screenshot img{max-height:200px;object-fit:cover;object-position:0 0}
 .contacts .pill:hover{color:var(--bg)}
 footer::before{top:-1px}
 .goodbye[hidden]{display:none}
-.goodbye{width:106%;margin:0 0 -3%}
+.goodbye{padding-bottom:clamp(20px,2.4vw,40px)}
+.talk{--phone-x:16.7%;--phone-y:58.4%;--phone-w:9.3%;position:relative;aspect-ratio:1000/860;border-radius:28px;overflow:hidden}
+.talk img,.talk canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;touch-action:pan-y pinch-zoom}
+.talk .face{position:absolute;left:var(--phone-x);top:var(--phone-y);width:var(--phone-w);transform:translate(-50%,-50%) rotate(-3deg);fill:#ff894d}
+.night .talk img{filter:brightness(.6)}
+.talk.drawn :is(picture,.face),.talk:not(.drawn) canvas{display:none}
+.talk-tools{display:none;flex-wrap:wrap;gap:10px;margin-top:14px}
+.ready:not(.flat) .talk-tools{display:flex;visibility:hidden}.ready .talk.drawn~.talk-tools{visibility:visible}
+.talk-tools button{min-height:44px;padding:0 17px;border-radius:24px;border:1px solid var(--edge);background:var(--panel);font-size:15px;font-weight:680;letter-spacing:-.02em}
+.talk-tools button:hover{border-color:var(--ink)}
+.talk-tools [aria-pressed]::before{content:"";display:inline-block;width:10px;height:10px;margin-right:9px;border-radius:50%;background:var(--edge)}
+.talk-tools [aria-pressed=true]::before{background:#ffb03a;box-shadow:0 0 0 4px #ffb03a44}
+#contact .talk-tools p{flex-basis:100%;margin:0;font-size:15px;min-height:1.6em}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.bat{transition:transform .3s cubic-bezier(.2,.8,.2,1);transform-origin:80% 80%}.ball{transition:transform .3s}.end:hover .bat{transform:rotate(-14deg)}.end:hover .ball{transform:translate(20px,-26px)}}
 @media(max-width:950px){.also{grid-template-columns:39% 57%;gap:4%;padding:28px}}
 @media(max-width:780px){
@@ -387,7 +399,7 @@ footer::before{top:-1px}
  #about{display:block}#about .cv{margin-bottom:12px}
  #contact{display:block;margin-top:56px;padding-top:54px}#contact p{margin-top:18px}
  #contact h2{font-size:clamp(58px,17vw,100px)}
- .goodbye{width:min(109%,535px);margin:22px auto 0;left:-4%}
+ .goodbye{max-width:535px;padding-top:26px}.talk{--phone-x:16.9%;--phone-y:57.3%;--phone-w:10.8%;aspect-ratio:1/1.02;border-radius:22px}
 }
 
 /* Three career stories. Opening a card finishes its picture. */
