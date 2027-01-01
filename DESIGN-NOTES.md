@@ -72,3 +72,9 @@ Every scene shares one graphics engine and stops drawing when it is off screen o
 - The falling pile of keys looked messy once it landed. The keys now float in rows, scatter when shaken and return to their places. This needs no physics library, so cannon-es is gone.
 - The court follows real pickleball proportions: 22 feet a side, with the last 7 feet before the net as the kitchen.
 - Other 3D scenes pause while the table tennis game is open.
+
+## Selected work
+
+- The projects share one sheet of color, with the lead project first and the academic one last. Each says the problem, my work and the result, so a recruiter can compare them without opening anything.
+- The edge under Margin IQ is a ruler twelve minutes wide. Scrolling drains it to the two minutes a quote takes now.
+- The sale props and the chart stand straight on their colors, and the price tag’s string crosses into the next project. Hovering anywhere on a project moves its objects.

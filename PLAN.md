@@ -17,6 +17,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 - [x] Turn the two project covers into 3D models, and add a miniature Mumbai to About that follows the real time there.
 - [x] Make the miniature Mumbai realistic.
 - [x] Add a small figure who lifts the VS dumbbell beside Beyond work.
+- [x] Turn Selected work into one color sheet that shows each problem, contribution and result, with a ruler for the time Margin IQ saves.
 - [x] Give the dumbbell and table tennis bat realistic surfaces.
 - [x] Make the three Experience scenes realistic.
 - [x] Add 3D scenes: floating domain keys, a pile to throw around, a career journey that follows the scroll, and a dumbbell and bat.
