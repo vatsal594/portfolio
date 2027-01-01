@@ -32,11 +32,14 @@ export function noise(size = 256) {
   return map;
 }
 
+let shared;
+export const grainy = () => shared ||= noise();
+
 // Stains, grain, small bumps, uneven gloss and dark creases near the ground, without any image downloads.
-export function weathered(grain, {wear = .5, scale = .6, bump = .02, blocks = 0, ground = -.2, rise = 1.2, ...rest}) {
+export function weathered(grain, {wear = .5, scale = .6, bump = .02, blocks = 0, run = [1, 1], ground = -.2, rise = 1.2, ...rest}) {
   const material = new MeshStandardMaterial({vertexColors:true, ...rest});
   material.onBeforeCompile = s => {
-    Object.assign(s.uniforms, {grain:{value:grain}, look:{value:[wear, scale, bump, blocks]}, base:{value:new Vector2(ground, rise)}});
+    Object.assign(s.uniforms, {grain:{value:grain}, look:{value:[wear, scale, bump, blocks]}, base:{value:new Vector2(ground, rise)}, run:{value:new Vector2(...run)}});
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vL, vLn; varying float vH;')
       .replace('#include <project_vertex>', `#include <project_vertex>
         vL = position; vLn = normal; vec4 wp = vec4(transformed, 1.);
@@ -45,10 +48,10 @@ export function weathered(grain, {wear = .5, scale = .6, bump = .02, blocks = 0,
         #endif
         vH = (modelMatrix * wp).y;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        uniform sampler2D grain; uniform float look[4]; uniform vec2 base; varying vec3 vL, vLn; varying float vH;`)
+        uniform sampler2D grain; uniform float look[4]; uniform vec2 base, run; varying vec3 vL, vLn; varying float vH;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 an = abs(vLn); vec2 tuv = an.y > .6 ? vL.xz : an.x > .6 ? vL.zy : vL.xy;
-        vec4 g1 = texture2D(grain, tuv * look[1]), g2 = texture2D(grain, tuv * look[1] * .19);
+        vec4 g1 = texture2D(grain, tuv * run * look[1]), g2 = texture2D(grain, tuv * run * look[1] * .19);
         float streak = texture2D(grain, vec2(tuv.x * .9, tuv.y * .05)).g * (1. - step(.6, an.y));
         float height = g1.r * .7 + g1.b * .3, joint = 0.;
         if (look[3] > 0.) {
@@ -57,6 +60,8 @@ export function weathered(grain, {wear = .5, scale = .6, bump = .02, blocks = 0,
           joint = 1. - min(smoothstep(0., w.x + .004, e.x), smoothstep(0., w.y + .004, e.y));
           float shade = texture2D(grain, floor(b) * .137).r; diffuseColor.rgb *= 1. + (shade - .5) * .26 * look[3]; height -= joint * .3;
         }
+        // Diamond knurling around a steel grip that lies along x
+        if (look[3] < 0.) { float a = atan(vL.z, vL.y) * 18., x = vL.x * 62., k = max(abs(sin((a + x) * .5)), abs(sin((a - x) * .5))) * (1. - smoothstep(.46, .5, abs(vL.x))); height += k * 1.6; diffuseColor.rgb *= 1. - .45 * smoothstep(.93, 1., k); }
         diffuseColor.rgb *= 1. + look[0] * ((g1.r + g2.r) * .75 - .78);
         diffuseColor.rgb *= 1. - look[0] * .5 * smoothstep(.5, .9, streak) - joint * .13 * look[3];
         diffuseColor.rgb *= mix(.45, 1., smoothstep(base.x, base.x + base.y, vH));`)

@@ -7,7 +7,7 @@ import {
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { block, calm, clamp, pause, rounded, smooth, stage, studio, toy, tube } from './kit.js';
-import { darkroom, noise, weathered } from './finish.js';
+import { darkroom, grainy, weathered } from './finish.js';
 
 const DECK = 1.15, WIDE = Math.PI * 2;
 // hour, sky top, horizon, sea, light color, light strength, darkness, exposure
@@ -232,7 +232,7 @@ const SEA = {name:'Sea', uniforms:{color:{value:null}, tDiffuse:{value:null}, te
 
 export async function mumbai(host, panel) {
   const view = stage(host, {fov:22, shadow:12}), {scene, camera, sun, sky} = view, small = innerWidth < 800;
-  const grain = noise();
+  const grain = grainy();
   await pause();
   const room = darkroom();
   view.film = room.film;
