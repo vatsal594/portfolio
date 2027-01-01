@@ -42,6 +42,7 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
             assert page.evaluate('moved') < .05, page.evaluate('moved')
             go(page, '.domains')
             page.wait_for_function("document.querySelector('.pile').dataset.moving === 'false'", timeout=20000)
+            page.wait_for_timeout(1500)  # The keys glide in when they first come into view.
             assert drawn(page, '.pile') > 200
             if motion == 'reduce':
                 expect(page.locator('.shake')).to_be_hidden()
