@@ -141,7 +141,9 @@ with sync_playwright() as pw:
         expect(page.locator('dialog')).to_have_attribute('data-project','campaigns')
         expect(page.locator('dialog h2')).to_have_text('ResellerClub')
         page.locator('.choices button').last.click()
-        expect(page.locator('.sale-art .ticket')).to_be_visible()
+        expect(page.locator('.sale-art').last).to_be_visible()
+        expect(page.locator('.sale-art').first).to_be_hidden()
+        assert page.locator('.sale-art img').last.evaluate('image => image.decode().then(() => image.naturalWidth)') == 1100
         expect(page.locator('.decision')).to_contain_text('countdown')
         page.locator('.pager .next').click()
         expect(page.locator('dialog h2')).to_have_text('Growth dashboard')

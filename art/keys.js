@@ -162,7 +162,7 @@ function tray(w, d, posts) {
 }
 
 // The mouse beside it: a domed shell cut into a palm rest and two buttons, over a dark body that shows in the gaps.
-const LONG = 1.32, BROAD = .84, HIGH = .74;
+const LONG = 1.32, BROAD = .84, HIGH = .74, BIG = 1.4;
 function dome(x, z) {
   const far = Math.min(1, (Math.abs(x / BROAD) ** 2.5 + Math.abs(z / LONG) ** 2.5) ** .4), back = z / LONG;
   return HIGH * Math.sqrt(1 - far ** 3) * (1 + .1 * back - .1 * back * back);
@@ -182,14 +182,14 @@ function shell(start, turn, dx = 0, dz = 0, drop = 0) {
 }
 function pointer(material) {
   const group = new Group(), half = Math.PI / 2, gap = .045, wheel = -.74;
-  const cord = new CatmullRomCurve3([[0, .06, -1.25], [-.02, .02, -1.75], [-.3, -.06, -2.25], [-.85, -.12, -2.3], [-1.5, -.16, -1.9], [-2.1, -.18, -1.75]].map(p => new Vector3(...p)));
-  const body = toy([[shell(0, half * 2, 0, gap), CREAM], [shell(half * 3, half, gap, -gap), CREAM], [shell(0, half * 4, 0, 0, .035), '#453b63'],
+  const cord = new CatmullRomCurve3([[0, .06, -1.25], [-.01, .02, -1.55], [-.16, -.04, -1.86], [-.55, -.1, -1.9], [-.95, -.14, -1.56], [-1.45, -.16, -1.2]].map(p => new Vector3(...p)));
+  const body = toy([[shell(0, half * 2, 0, gap), CREAM], [shell(0, half * 4, 0, 0, .12), '#453b63'],
     [rounded(.27, .2, .62, .09, 2), '#453b63', [0, dome(0, wheel) - .07, wheel], [-.3, 0, 0]], [tube(.21, .15).rotateZ(half), ORANGE, [0, dome(0, wheel) - .06, wheel]],
     ...Array.from({length:12}, (_, i) => [block(.16, .03, .03), '#b93f14', [0, dome(0, wheel) - .06 + Math.sin(i * Math.PI / 6) * .21, wheel + Math.cos(i * Math.PI / 6) * .21], [-i * Math.PI / 6, 0, 0]]),
     [tube(.075, .26).rotateX(half), '#453b63', [0, .05, -1.34]], [new TubeGeometry(cord, 40, .045, 8), '#453b63']], material);
-  const button = toy([[shell(half * 2, half, -gap, -gap), CREAM]], material);
-  group.add(body, button);
-  return {group, button};
+  const buttons = [-1, 1].map(s => toy([[shell(half * (s + 5) / 2, half, s * gap, -gap), CREAM]], material));
+  group.add(body, ...buttons);
+  return {group, buttons};
 }
 
 export function board(host) {
@@ -205,7 +205,7 @@ export function board(host) {
   const tub = tray(across, rows.length, keys.map(k => [k.hx, k.hz]));
   deck.add(tub);
   // Phones have no room beside the keys, so the mouse is for wider screens.
-  const clicker = rows === WIDE && pointer(tub.material), EXTRA = clicker ? 2.5 : 0, mx = across / 2 + 1.75, mz = .15, slide = {x:0, z:0, press:0};
+  const clicker = rows === WIDE && pointer(tub.material), EXTRA = clicker ? 2.75 : 0, mx = across / 2 + .6 + BROAD * BIG, mz = .05, slide = {x:0, z:0}, press = [0, 0];
   if (clicker) deck.add(clicker.group);
   const back = floor(.3, 60);
   back.position.y = -.95;
@@ -213,11 +213,11 @@ export function board(host) {
   view.scene.add(deck);
   view.sun.position.set(-4, 8, 13);
   const mouse = {x:-99, z:-99}, words = host.parentNode.querySelector('.blurb'), from = new Vector3(), ray = new Vector3(), dummy = new Object3D();
-  let held = null, began, shaken = -9, side = 1, asked = false, travel = 0, clicked = -9;
+  let held = null, began, shaken = -9, side = 1, asked = false, travel = 0, clicked = -9, pressed = 0;
   view.fit = () => {
     view.camera.position.z = view.height / unit / 2 / Math.tan(Math.PI / 18);
     // Keep the case in the free space below the words.
-    const top = words.offsetHeight, free = view.height - top, pitch = Math.min(view.width * .93 / (across + .9 + EXTRA), free / (rows.length + .9), 124);
+    const top = words.offsetHeight, free = view.height - top, pitch = Math.min(view.width * (clicker ? .945 : .93) / (across + .9 + EXTRA), free / (rows.length + .9), 124);
     deck.scale.setScalar(pitch / unit);
     deck.position.x = -EXTRA / 2 * pitch / unit;
     deck.position.y = (view.height / 2 - top - free / 2 + (view.width < 700 ? 12 : 26)) / unit;
@@ -264,12 +264,14 @@ export function board(host) {
       const here = mouse.x > -99 && !calm.matches, ease = Math.min(1, dt * 6), t = (now - shaken) / 1.45, hop = t > 0 && t < 1 ? Math.sin(t * Math.PI) ** 2 : 0;
       slide.x += ((here ? clamp(mouse.x / across, -.6, .6) * .22 : 0) - slide.x) * ease;
       slide.z += ((here ? clamp(mouse.z / 4, -1, 1) * .16 : 0) - slide.z) * ease;
-      slide.press += ((now - clicked < .16 ? 1 : 0) - slide.press) * Math.min(1, dt * 26);
       const age = calm.matches ? 9 : Math.max(0, now - began - .45), arrive = 1 - Math.exp(-age * 5);
       clicker.group.position.set(mx + slide.x, -.2 + hop * .3 + (1 - arrive) * 1.6, mz + slide.z);
       clicker.group.rotation.set(0, -.07 + slide.x * .3, hop * .08);
-      clicker.group.scale.setScalar(Math.max(.001, arrive));
-      clicker.button.rotation.x = -slide.press * .07;
+      clicker.group.scale.setScalar(Math.max(.001, arrive * BIG));
+      clicker.buttons.forEach((button, i) => {
+        press[i] += ((i === pressed && now - clicked < .18 ? 1 : 0) - press[i]) * Math.min(1, dt * 26);
+        button.rotation.x = -press[i] * .08;
+      });
     }
     host.dataset.moving = !calmed;
     return true;
@@ -286,7 +288,7 @@ export function board(host) {
     mouse.x = x; mouse.z = z;
   };
   const near = () => keys.find(k => Math.abs(k.hx + k.x - mouse.x) < k.w / 2 && Math.abs(k.hz + k.z - mouse.z) < .5);
-  const over = () => clicker && Math.abs(mouse.x - mx) < BROAD && Math.abs(mouse.z - mz) < LONG;
+  const over = () => clicker && Math.abs(mouse.x - mx) < BROAD * BIG && Math.abs(mouse.z - mz) < LONG * BIG;
   const away = () => { mouse.x = mouse.z = -99; };
   // A full turn that the spring unwinds, so the key rolls over once and lands the right way up.
   const flip = k => { if (Math.abs(k.a) < 1) k.a -= Math.PI * 2; };
@@ -299,7 +301,7 @@ export function board(host) {
     if (!view.width || calm.matches) return;
     at(e);
     // Clicking the mouse sends a wave through the keys.
-    if (over()) { clicked = view.time; view.shake(); return; }
+    if (over()) { clicked = view.time; pressed = e.button === 2 || mouse.x > mx ? 1 : 0; view.shake(); return; }
     const k = near();
     if (e.pointerType === 'mouse') {
       if (!k) return;
@@ -319,6 +321,8 @@ export function board(host) {
     canvas.style.cursor = '';
   };
   canvas.onpointerleave = away;
+  // The right button belongs to the mouse only while it is over the model.
+  canvas.oncontextmenu = e => { if (over()) e.preventDefault(); };
   view.shake = () => {
     if (calm.matches) return;
     asked = true;

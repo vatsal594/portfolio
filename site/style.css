@@ -310,10 +310,9 @@ dialog .screenshot img{max-height:200px;object-fit:cover;object-position:0 0}
 .choices{display:flex;justify-content:center;gap:6px;margin:0 0 12px}
 .choices button{border-radius:25px;font-size:14px;padding:0 15px}
 .choices button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.sale-art{display:grid;place-items:center;container-type:inline-size;position:relative;aspect-ratio:1.7;background:#ff9766;border-radius:16px;overflow:hidden}
-.sale-art .flyer{transform:rotate(-6deg);scale:.84}
-.sale-art .ticket{position:static;transform:rotate(-9deg);font-size:9cqw}
-.sale-art:has(.ticket){background:#c1b6ff}
+.sale-art img{display:block;width:100%;height:auto;border:1px solid var(--edge);border-radius:12px;cursor:zoom-in}
+.sale-art img:not([src]){visibility:hidden}
+.sale-art a+a{display:block;margin-top:10px}
 .exhibit small{display:block;margin-top:15px;color:var(--soft)}
 .decision{margin-top:20px;letter-spacing:-.02em;color:var(--ink)}
 .week{background:#24213f;color:#fff;border-radius:16px;padding:22px 15px;font-size:14px}
@@ -337,7 +336,7 @@ dialog .screenshot img{max-height:200px;object-fit:cover;object-position:0 0}
 }
 @media(max-width:380px){.week{padding-inline:8px}.bars button{font-size:11px}}
 @media(prefers-reduced-motion:no-preference){
- .sale-art>div,dialog .detail{animation:enter .3s ease-out}
+ .sale-art:not([hidden]),dialog .detail{animation:enter .3s ease-out}
  .bars button::before{transition:background .2s}
 }
 
@@ -470,6 +469,8 @@ html:not(.ready) header{position:relative;top:0}
 .riding .buddy{opacity:0;visibility:hidden}
 .buddy{transition:opacity .3s,visibility .3s}
 
+/* Two lines of heading leave the keyboard more room. */
+@media(min-width:1000px){.blurb{grid-template-columns:1fr 20em;gap:12px 3vw;padding-bottom:12px}.blurb h2{font-size:clamp(40px,4.9vw,84px);max-width:none}}
 @media(max-width:780px){
  .domains,.view{border-radius:26px}
  .domains{height:600px}.blurb{grid-template-columns:1fr}.blurb p{padding-top:0}

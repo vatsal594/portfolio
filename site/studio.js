@@ -101,8 +101,7 @@ if (modal.showModal) {
       modal.dataset.project = location.hash.slice(1);
       pager.querySelector('span').textContent = (order.indexOf(location.hash)+1)+' / '+order.length;
       body.replaceChildren(heading, project.detail);
-      const image = project.detail.querySelector('img[data-src]');
-      if (image && !image.hasAttribute('src')) image.src = image.dataset.src;
+      for (const image of project.detail.querySelectorAll('img[data-src]:not([src])')) image.src = image.dataset.src;
       if (!modal.open) modal.showModal();
       project.detail.scrollTop = 0;
     } else if (modal.open) {
@@ -111,16 +110,13 @@ if (modal.showModal) {
       trigger = null;
     }
   }
-  const sale = document.querySelector('.sale-art');
-  const flyer = document.querySelector('.flyer').cloneNode(true);
-  const ticket = document.querySelector('.ticket').cloneNode(true);
+  const sales = document.querySelectorAll('.sale-art');
   const choices = document.querySelectorAll('.choices button');
   const note = document.querySelector('#campaigns .decision');
   const notes = [note.textContent, 'I compared 13 hero designs and 11 card styles, keeping the sale artwork consistent with the rest of the site.'];
-  sale.append(flyer);
   choices.forEach((btn,i)=>btn.onclick=()=>{
     choices.forEach(item=>item.setAttribute('aria-pressed',item===btn));
-    sale.replaceChildren(i?ticket:flyer);
+    sales.forEach((sale,n)=>sale.hidden=n!==i);
     note.textContent=notes[i];
   });
 
