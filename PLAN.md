@@ -4,7 +4,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 
 [Live site](https://vatsal594.github.io/portfolio/) · [Source history](https://github.com/vatsal594/portfolio/commits/main) · [Published builds](https://github.com/vatsal594/portfolio/commits/gh-pages)
 
-**Latest update** · [Source ca2fe8c](https://github.com/vatsal594/portfolio/commit/ca2fe8c) shipped in [Pages deployment d39187e](https://github.com/vatsal594/portfolio/actions/runs/53167132302). It adds illustrated career stories, colored case studies, navigation that stays in view, a 404 page, a lighter desk image and the computer companion. Next, let visitors ask the computer questions. See [DESIGN-NOTES.md](DESIGN-NOTES.md) and [CLAUDE-PLAN.md](CLAUDE-PLAN.md).
+**Latest update** · [Source ddd4320](https://github.com/vatsal594/portfolio/commit/ddd4320) shipped in [Pages deployment 2e1f062](https://github.com/vatsal594/portfolio/actions/runs/53180945015). It adds 3D domain keys, a career journey that follows the scroll, 3D gear and written answers from the desk computer. Next, test Safari and a real phone. See [DESIGN-NOTES.md](DESIGN-NOTES.md) and [CLAUDE-PLAN.md](CLAUDE-PLAN.md).
 
 ## Phase 1 · Polish the experience
 
@@ -13,8 +13,8 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 - [x] Add a guided 3D desk tour, night lighting, a playable table tennis rally, a theme reveal and layered project art.
 - [x] Show each project on the desk computer and open its case study from there.
 - [x] Prompt visitors to tap the computer, opening the projects in 3D in one step.
-- [x] Add 3D scenes: floating domain keys, a pile to throw around, a career journey that follows the scroll, and a dumbbell and bat. Built on `world`, pending deployment.
-- [x] Let visitors ask the computer six questions with written answers, and play eight notes. Inspired by the playful portfolios in emmabostian/developer-portfolios. Built on `ask-computer`, pending deployment.
+- [x] Add 3D scenes: floating domain keys, a pile to throw around, a career journey that follows the scroll, and a dumbbell and bat.
+- [x] Let visitors ask the computer six questions with written answers, and play eight notes. Inspired by the playful portfolios in emmabostian/developer-portfolios.
 - [x] Add the computer's face as a companion between the first and last desk. It loads after the hero, reacts to the demos and can be hidden for the visit.
 - [x] Keep the navigation in view, mark the current section, add a matching 404 page and serve the desk as AVIF with a WebP fallback. Page-weight limits are now 140,000 bytes on phones and 180,000 on desktop.
 - [x] Turn the career stories into illustrated cards and give each case study its own color.
