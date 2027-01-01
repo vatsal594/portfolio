@@ -63,8 +63,19 @@ if (modal.showModal) {
     }
   }
   const projects = new Map();
+  const order = Array.from(document.querySelectorAll('.project'), el=>'#'+el.id);
+  const pager = modal.querySelector('.pager');
+  function browse(direction) {
+    const i = (order.indexOf(location.hash) + direction + order.length) % order.length;
+    history.replaceState(history.state,'',order[i]);
+    showProject();
+    heading.focus({preventScroll:true});
+  }
+  pager.querySelector('.prev').onclick = () => browse(-1);
+  pager.querySelector('.next').onclick = () => browse(1);
   const heading = document.createElement('h2');
   heading.id = 'project-title';
+  heading.tabIndex=-1;
   modal.setAttribute('aria-labelledby', heading.id);
   const body = modal.querySelector('.body');
   let trigger;
@@ -74,6 +85,7 @@ if (modal.showModal) {
     placeDemo(location.hash === '#margin-iq');
     if (project) {
       heading.textContent = project.title;
+      pager.querySelector('span').textContent = (order.indexOf(location.hash)+1)+' / '+order.length;
       body.replaceChildren(heading, project.detail);
       const image = project.detail.querySelector('img[data-src]');
       if (image && !image.hasAttribute('src')) image.src = image.dataset.src;
@@ -85,6 +97,35 @@ if (modal.showModal) {
       trigger = null;
     }
   }
+  const sale = document.querySelector('.sale-art');
+  const flyer = document.querySelector('.flyer').cloneNode(true);
+  const ticket = document.querySelector('.ticket').cloneNode(true);
+  const choices = document.querySelectorAll('.choices button');
+  const note = document.querySelector('#campaigns .decision');
+  const notes = [note.textContent, 'I coordinated storefront prices, a header countdown and banners across the control panel and helpdesk, then reversed the changes after the sale.'];
+  sale.append(flyer);
+  choices.forEach((btn,i)=>btn.onclick=()=>{
+    choices.forEach(item=>item.setAttribute('aria-pressed',item===btn));
+    sale.replaceChildren(i?ticket:flyer);
+    note.textContent=notes[i];
+  });
+
+  const week=document.querySelector('.week');
+  const samples=[[480,20],[620,32],[510,25],[640,32],[960,32],[800,40],[710,36]];
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const bars=week.querySelector('.bars');
+  samples.forEach(([visits,count],i)=>{
+    const btn=document.createElement('button');
+    btn.textContent=days[i];
+    btn.style.setProperty('--visits', visits/10+'%');
+    btn.onclick=()=>{
+      for(const child of bars.children) child.setAttribute('aria-pressed',child===btn);
+      week.querySelector('.values').textContent=visits+' visits · '+count+' registrations';
+    };
+    bars.append(btn);
+  });
+  bars.children[3].click();
+
   document.querySelectorAll('.project').forEach(article => {
     const title = article.querySelector('h3').textContent;
     const detail = article.querySelector('.detail');

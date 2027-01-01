@@ -14,7 +14,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page = browser.new_page(viewport={"width": 1200, "height": 630}, reduced_motion="reduce")
         page.goto(f"http://127.0.0.1:{server.server_port}/")
         page.add_style_tag(content="""
-            header, footer, main > :not(.hero), .actions, .hello, .note {display:none}
+            header, footer, main > :not(.hero), .actions, .hello, .note, .desk-tools {display:none}
             .hero {height:630px;padding:0;grid-template-columns:46% 54%}
             .wrap {width:88%}
             .studio {margin:0 0 0 -10%;width:119%}

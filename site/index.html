@@ -100,9 +100,15 @@
 </div></div>
 <div class="live"></div>
 <div class="detail">
-<p>By my estimate, a typical partner quote used to take me <strong>12 minutes</strong>. With Margin IQ, it takes about <strong>2 minutes</strong>.</p>
-<p>I built the tool with Claude Code so my team could look up domain costs, convert currencies and check margins in one place.</p>
-<p class="try">Change the sample price below to see the margin update. Then preview the quote to see what the partner gets.</p>
+<div class="narrative">
+<div class="timing" aria-label="Estimated quoting time fell from twelve minutes to two"><strong>12 min</strong> <svg class="icon"><use href="#arrow"/></svg> <strong>2 min</strong></div>
+<p>That’s my estimate for a typical partner quote before and after Margin IQ. I used to copy registry fees into a spreadsheet, convert currencies and double-check each margin by hand.</p>
+<p>I built the tool with Claude Code so my team could look up domain costs, convert currencies and check margins in one place. It supports eight currencies.</p>
+<p>My team needs to see costs, but our partners only need the price they’ll pay. I kept the cost sheet in the browser and left internal margins out of PDF and Excel exports.</p>
+<p class="tech">React · Vite · Tailwind CSS · SheetJS</p>
+<a class="source" href="https://github.com/vatsal594/Margin-IQ">View on GitHub <svg class="icon"><use href="#out"/></svg></a>
+</div>
+<div class="exhibit">
 <div class="demo-slot"></div>
 <div class="example">
   <div class="product"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c6 4 6 16 0 20-6-4-6-16 0-20"/></svg> .com registration <small>Sample</small></div>
@@ -114,10 +120,8 @@
   <div id="partner" aria-live="polite" hidden><b>Partner quote</b><p>One year <b id="quoted">$16</b></p></div>
   <button type="button" id="switch-view" aria-controls="internal partner" aria-expanded="false">Preview partner quote</button>
 </div>
-<p>Margin IQ supports eight currencies. The cost sheet stays in the browser, and PDF and Excel quotes show only the partner’s prices.</p>
-<figure class="screenshot"><a href="images/margin-iq.webp" target="_blank" rel="noopener" aria-label="Open full-size Margin IQ screenshot in a new tab"><img loading="lazy" width="1440" height="930" data-src="images/margin-iq.webp" alt="Margin IQ pricing grid with sample .com and .net registration, renewal, transfer and restore prices"></a><figcaption>Margin IQ with sample data. <a href="images/margin-iq.webp" target="_blank" rel="noopener">View full size ↗</a></figcaption></figure>
-<p class="tech">React · Vite · Tailwind CSS · SheetJS</p>
-<a class="source" href="https://github.com/vatsal594/Margin-IQ">View on GitHub <svg class="icon"><use href="#out"/></svg></a>
+
+<figure class="screenshot"><a href="images/margin-iq.webp" target="_blank" rel="noopener" aria-label="Open full-size Margin IQ screenshot in a new tab"><img loading="lazy" width="1440" height="930" data-src="images/margin-iq.webp" alt="Margin IQ pricing grid with sample .com and .net registration, renewal, transfer and restore prices"></a><figcaption>Margin IQ with sample data. <a href="images/margin-iq.webp" target="_blank" rel="noopener">View full size ↗</a></figcaption></figure></div>
 </div>
 </article>
 <article class="project" id="campaigns">
@@ -133,11 +137,18 @@
 </div></a>
 <div class="caption"><h3><a href="#campaigns">ResellerClub<svg class="icon"><use href="#out"/></svg></a></h3><p>Diwali and Black Friday campaigns</p></div>
 <div class="detail">
-<p>I designed and built the sale pages for two ResellerClub campaigns. The challenge was getting the right offer in front of resellers in each country.</p>
-<p>India and our global audience shared a helpdesk. A regional banner could have shown someone a deal they couldn’t use. I made one banner that worked for both audiences.</p>
-<p>I tested the pages on staging, managed the launches and restored the regular pricing afterward. Developers uploaded the control panel images, and support published the helpdesk banner.</p>
-<p>Both campaigns have ended. The illustration shows the two promotions using original artwork.</p><p class="tech">WordPress · HTML · CSS · Jira</p>
-</div>
+<div class="narrative">
+<p class="lead">Two sales, different regions and one shared helpdesk.</p>
+<p>I designed and launched the Diwali and Black Friday pages for ResellerClub. An offer intended for India could easily reach someone who couldn’t use it.</p>
+<p>I kept regional offers on their own pages and designed a single helpdesk banner that worked for everyone. Developers uploaded the control panel images, and support published the helpdesk banner.</p>
+<p>After each campaign, I restored the regular prices and hid the sale sections so we could reuse them.</p>
+<p class="tech">WordPress · HTML · CSS · Jira</p></div>
+<div class="exhibit interactive-only">
+<div class="choices"><button aria-pressed="true">Diwali</button><button aria-pressed="false">Black Friday</button></div>
+<div class="sale-art" aria-hidden="true"></div>
+<p class="decision" aria-live="polite">I compared 13 hero designs and 11 card styles, keeping the sale artwork consistent with the rest of the site.</p>
+<small>Illustrations of past promotions</small>
+</div></div>
 </article>
 <article class="project" id="growth">
 <a class="preview blue" href="#growth">
@@ -145,11 +156,20 @@
 <svg viewBox="0 0 254 105"><path d="M0 90H255M0 55H255M0 20H255" stroke="#ffffff36" stroke-dasharray="4 4"/><path d="M0 60C24 60 20 23 48 37S75 59 97 38S119 8 140 23S168 56 194 27S217 11 247 9" stroke="#c8b6ff" stroke-width="4" fill="none"/><circle r="5" cx="247" cy="9" fill="#e2dcff"/><path d="M0 88Q25 76 40 85T88 73 127 70 169 63 207 56 247 48" stroke="#90e6d5" stroke-width="4" fill="none"/><circle r="5" cx="247" cy="48" fill="#90e6d5"/></svg></div></a>
 <div class="caption"><h3><a href="#growth">Growth dashboard<svg class="icon"><use href="#out"/></svg></a></h3><p>Website visits and domain registrations</p></div>
 <div class="detail">
-<p>When more people visited the website, were more people registering domains? Answering that question meant comparing two different reports.</p>
-<p>I audited the tracking, then used Python and SQL to bring registration records and Google Analytics data into one daily report. The team can compare both trends over the same dates without switching between reports.</p>
-<p>The dashboard is internal. The illustration uses sample data.</p>
-<p class="tech">Google Analytics 4 · Python · SQL</p>
+<div class="narrative">
+<p class="lead">More visits. More registrations?</p>
+<p>Our website analytics showed traffic, but the registration records lived in another system. Comparing the two meant opening separate reports and lining up the dates.</p>
+<p>I audited the tracking and used Python and SQL to bring both sources into a report that refreshes daily.</p>
+<p>Now the team can see when visits rise but registrations stay flat, then decide where to investigate.</p>
+<p class="tech">Google Analytics 4 · Python · SQL</p></div>
+<div class="exhibit interactive-only">
+<div class="week"><span>Illustrative week</span>
+<div class="values" aria-live="polite"></div>
+<div class="bars" role="group" aria-label="Choose a day"></div>
 </div>
+<p class="decision">Try Thursday and Friday. Visits increase, but the number of registrations stays the same.</p>
+<small>Sample data. The actual dashboard is internal.</small>
+</div></div>
 </article>
 </div>
 </section>
@@ -162,15 +182,15 @@
 <p>I manage relationships with domain resellers and registrars at ResellerClub and LogicBoxes. My work ranges from negotiating renewals and running quarterly reviews to helping a partner connect their storefront to an API.</p>
 <div class="stories">
 <details>
-<summary>Reconnecting after three years</summary>
+<summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H9l-6 3 1.7-6A8.5 8.5 0 1 1 20 11ZM8 10h8M8 14h5"/></svg>Reconnecting after three years</summary>
 <p>Orders from one partner were slowing down. We hadn’t spoken in three years, so I reached out to the founder through several channels. Once we connected, I set up a shared Slack channel. We learned why orders had dropped and had a direct way to follow up.</p>
 </details>
 <details>
-<summary>How a currency shift changed our prices</summary>
+<summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l7-7 4 4 7-9M14 6h7v7"/></svg>How a currency shift changed our prices</summary>
 <p>While reviewing registry price increases, I spotted a problem. Exchange rates had shifted, and we were paying more for some domain extensions than we charged partners. I worked with our pricing and marketing teams to adjust the selling prices and bring those extensions back into profit.</p>
 </details>
 <details>
-<summary>From a conference list to a conversation</summary>
+<summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM8 3v4m8-4v4M3 10h18M9 15l2 2 4-4"/></svg>18 follow-ups after two industry events</summary>
 <p>For WordCamp Asia and ICANN 85, I researched attendees and identified potential partners. Our team arranged meetings, and I handled 18 follow-ups after the events.</p>
 </details>
 </div></div>
@@ -193,5 +213,6 @@
 </div></section>
 </main>
 <footer class="wrap"><span>© Vatsal Savani</span><a href="#top">Back to top <svg class="icon up"><use href="#arrow"/></svg></a></footer>
-<dialog aria-label="Project details"><button class="close" aria-label="Close project"><svg class="icon" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button><div class="body"></div></dialog>
+<dialog aria-label="Project details"><button class="close" aria-label="Close project"><svg class="icon" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button><div class="body"></div>
+<div class="pager"><button class="prev" aria-label="Previous project"><svg class="icon"><use href="#arrow"/></svg></button><span></span><button class="next">Next project <svg class="icon"><use href="#arrow"/></svg></button></div></dialog>
 </body></html>

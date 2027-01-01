@@ -1,6 +1,8 @@
 # Vatsal Savani
 
-A mobile-first portfolio about domain and hosting partnerships. The illustrated desk links to the work, biography and contact sections. The Margin IQ example lets a visitor set a price, see the margin and check the quote a partner receives.
+A mobile-first portfolio about domain and hosting partnerships. Tap the monitor for projects, the keyboard for experience, the plant for a biography or the radio for contact links. Choose **Explore in 3D** to rotate the desk.
+
+The case studies let visitors price a domain and preview a quote, compare seasonal promotions, and explore a week of sample traffic and registration data.
 
 ![Vatsal Savani’s studio](site/images/share.jpg)
 
@@ -13,8 +15,6 @@ Run `npm start` and open http://127.0.0.1:4173/. The script uses Python 3. You c
 - [Margin IQ](https://github.com/vatsal594/Margin-IQ)
 - [LinkedIn](https://www.linkedin.com/in/vatsalsavanicodes/)
 
-## Versions and rollback
+## History and rollback
 
-The [studio-v1 tag](https://github.com/vatsal594/portfolio/tree/studio-v1) preserves the original version. Review the [commit history](https://github.com/vatsal594/portfolio/commits/main) for individual changes.
-
-To inspect the old version without modifying the current checkout, use `git worktree add --detach ../studio-v1 studio-v1`. To undo one change, use `git revert <commit>` on a clean branch, run the checks, then push the new commit. This preserves subsequent history.
+Updates go to [main](https://github.com/vatsal594/portfolio/commits/main) as ordinary commits. To inspect an earlier state in another directory, use `git worktree add --detach ../portfolio-review <commit>`. To undo a change on a clean main checkout, run `git revert <commit>`, run the browser tests, then push the revert commit. This preserves the project history.

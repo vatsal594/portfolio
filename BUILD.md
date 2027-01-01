@@ -12,11 +12,11 @@ The navigation and About section link to a one-page résumé in `site/Vatsal-Sav
 
 Run `python3 tests/portfolio.py` with Python Playwright and Chromium installed. Set CAPTURES to a directory if you want screenshots.
 
-To regenerate the artwork, use `WIDTH=1500 SAMPLES=22 blender -b --python art/studio.py` in the root and then `sh art/optimize.sh studio.png` with ImageMagick. Only the two WebP files are used by the web page. If the camera moves, realign the SVG face and navigation targets.
+To regenerate the artwork, use `WIDTH=1500 SAMPLES=22 blender -b --python art/studio.py` in the root and then `sh art/optimize.sh studio.png` with ImageMagick. The page chooses one of the two WebP renders for the poster. If the camera moves, realign the SVG face and navigation targets.
 
 Plus Jakarta Sans and Caveat are local Google Fonts subsets under the SIL Open Font License. Manrope is embedded in the résumé. Font sources and their licenses are under `art/font-sources/` and `site/fonts/`. The Caveat subset covers the handwritten greeting and the desk annotation. Extend it when changing those strings.
 
-Run `python3 art/share.py` to regenerate the social image from the current website. Run `python3 tests/accessibility.py /path/to/axe.min.js` for the optional automated WCAG checks with axe-core 4.14.1. Both use Playwright with Chromium.
+Run `python3 art/share.py` to regenerate the social image from the current website. Run `python3 tests/accessibility.py /path/to/axe.min.js` for the optional automated WCAG checks with axe-core 4.14.1. The accessibility scan opens the 3D viewer and requires WebGL. Both use Playwright with Chromium.
 
 ## Static hosting
 
@@ -26,7 +26,7 @@ Serve only `dist/` after the build. No analytics or tracking scripts are enabled
 
 ## Interactive desk
 
-The site ships a poster first. Choosing Explore in 3D requests the local viewer and a 151 KB compressed mesh. The original illustration and links remain the fallback if WebGL, gzip decompression or the model is unavailable. Use a horizontal drag, the arrow controls or the keyboard to rotate. Home resets the camera and Escape leaves the viewer. Clicking a prop opens its section.
+The site ships a poster first. Choosing Explore in 3D requests a 60 KB local viewer and a 151 KB compressed mesh. The original illustration and links remain the fallback if WebGL, gzip decompression or the model is unavailable. Use a horizontal drag, the arrow controls or the keyboard to rotate. Home resets the camera and Escape leaves the viewer. Clicking a prop opens its section.
 
 I compared [Three.js](https://github.com/mrdoob/three.js), [model-viewer](https://github.com/google/model-viewer), [OGL](https://github.com/oframe/ogl) and [Khronos sample models](https://github.com/KhronosGroup/glTF-Sample-Assets). OGL supports a custom CRT shader and picking the desk objects in one mesh. Keeping the Blender geometry means the interactive version matches the poster. No third-party models are included.
 
