@@ -4,7 +4,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 
 [Live site](https://vatsal594.github.io/portfolio/) · [Source history](https://github.com/vatsal594/portfolio/commits/main) · [Published builds](https://github.com/vatsal594/portfolio/commits/gh-pages)
 
-**Latest update** · [Source bdda459](https://github.com/vatsal594/portfolio/commit/bdda459) shipped in [Pages deployment 5270715](https://github.com/vatsal594/portfolio/actions/runs/53195985058). It makes the three Experience scenes realistic and adds the CGPA. Next, test Safari and a real phone. See [DESIGN-NOTES.md](DESIGN-NOTES.md) and [CLAUDE-PLAN.md](CLAUDE-PLAN.md).
+**Latest update** · [Source 652a5d0](https://github.com/vatsal594/portfolio/commit/652a5d0) shipped in [Pages deployment 984d771](https://github.com/vatsal594/portfolio/actions/runs/53206937751). It redesigns Selected work and Let’s talk, rebuilds the court net in 3D, adds a lifting figure, and shows the real sale pages. Next, test Safari and a real phone. See [DESIGN-NOTES.md](DESIGN-NOTES.md) and [CLAUDE-PLAN.md](CLAUDE-PLAN.md).
 
 ## Phase 1 · Polish the experience
 
