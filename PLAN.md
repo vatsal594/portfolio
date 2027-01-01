@@ -4,14 +4,14 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 
 [Live site](https://vatsal594.github.io/portfolio/) · [Source history](https://github.com/vatsal594/portfolio/commits/main) · [Published builds](https://github.com/vatsal594/portfolio/commits/gh-pages)
 
-**Latest update** · [Source 18ce748](https://github.com/vatsal594/portfolio/commit/18ce748) shipped in [Pages deployment 3cdd194](https://github.com/vatsal594/portfolio/actions/runs/53152480394). All 21 public files matched the build. It adds the table tennis game, desk tour, night desk, theme reveal and layered project art. Live checks passed in emulated phone and desktop Chrome. Next, try the game and tour on physical phones, then run the tests on every push. See [DESIGN-NOTES.md](DESIGN-NOTES.md) and [CLAUDE-PLAN.md](CLAUDE-PLAN.md).
+**Latest update** · [Source 5eb053a](https://github.com/vatsal594/portfolio/commit/5eb053a) shipped in [Pages deployment 51038ed](https://github.com/vatsal594/portfolio/actions/runs/53154794120). All 21 public files matched the build. The desk computer now shows each project and opens its case study. Live checks passed in emulated phone and desktop Chrome. Next, add a prompt on the static desk so more visitors find the 3D view. See [DESIGN-NOTES.md](DESIGN-NOTES.md) and [CLAUDE-PLAN.md](CLAUDE-PLAN.md).
 
 ## Phase 1 · Polish the experience
 
 - [x] Give the 3D computer expressions that react to rotating and resetting the desk.
 - [x] Add an optional radio sound with a visible response. Keep contact navigation available. Select **Radio** beside **Explore in 3D** for the sound, or tap the orange radio for Contact.
 - [x] Add a guided 3D desk tour, night lighting, a playable table tennis rally, a theme reveal and layered project art.
-- [x] Show each project on the desk computer and open its case study from there. Built on `desk-screen`, pending deployment.
+- [x] Show each project on the desk computer and open its case study from there.
 - [x] Improve section transitions and test keyboard, touch and reduced motion.
 - [ ] Verify on physical Android and iPhone devices. Browser emulation is tracked separately.
 
