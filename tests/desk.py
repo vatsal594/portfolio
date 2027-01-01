@@ -26,11 +26,11 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
                 }""")
             page.goto(url)
             assert page.evaluate('audioSessions.length') == 0
-            radio=page.locator('.tune')
+            typing=page.locator('.tune')
             if mobile:
-                radio.tap()
+                typing.tap()
             else:
-                radio.press('Enter')
+                typing.press('Enter')
             expect(page.locator('.wave')).to_be_visible()
             assert page.evaluate('document.getAnimations().length') == 0
             page.wait_for_function("audioSessions.length===1 && audioSessions[0].state==='closed'")
@@ -56,7 +56,7 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
                 rect['height']*=.77
                 return page.screenshot(clip=rect)
             first=model_frame()
-            radio.click()
+            typing.click()
             expect(page.locator('.studio.tuning')).to_have_count(1)
             page.wait_for_function("audioSessions.length===2 && audioSessions[1].state==='closed'")
             expect(page.locator('.studio.tuning')).to_have_count(0)

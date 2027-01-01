@@ -514,8 +514,11 @@ html:not(.ready) header{position:relative;top:0}
  background:linear-gradient(#fff,#fff) 0 50%/calc(100% - var(--kitchen)) var(--line) no-repeat,linear-gradient(270deg,#ff8a5c calc(var(--kitchen) - var(--line)),#fff 0 var(--kitchen),#5546ad 0)}
 .end:first-child{padding-right:calc(var(--kitchen) + 14px);border-right:0}
 .end+.end{padding-left:calc(var(--kitchen) + 14px);border-left:0;background:linear-gradient(#fff,#fff) 100% 50%/calc(100% - var(--kitchen)) var(--line) no-repeat,linear-gradient(90deg,#ff8a5c calc(var(--kitchen) - var(--line)),#fff 0 var(--kitchen),#5546ad 0)}
-.end:first-child::after{content:"";position:absolute;z-index:1;top:-20px;bottom:-20px;right:-9px;width:18px;border-radius:9px;border:solid #242135;border-width:9px 0;
- background:linear-gradient(90deg,#0000 7px,#fff 0 11px,#0000 0),repeating-linear-gradient(45deg,#242135 0 1.5px,#0000 0 6px),repeating-linear-gradient(-45deg,#242135 0 1.5px,#0000 0 6px),#fffdfbb8;box-shadow:12px 6px 14px #2421354d}
+/* The net leans over the court: white tape on top, open mesh, a cord below, a strap in the middle and a post at each end. */
+.end:first-child::after,.end:first-child::before{content:"";position:absolute;z-index:1}
+.end:first-child::after{--mesh:#1f1b33;top:-16px;bottom:-16px;right:-31px;width:62px;border-radius:2px;filter:drop-shadow(13px 9px 7px #24213566);
+ background:linear-gradient(90deg,#fff 0 9px,#d9d5e6 11px 12px,#0000 0) 0 0/100% 100%,linear-gradient(90deg,#f6f3ff,#cfcadf) 0 50%/100% 11px no-repeat,linear-gradient(270deg,var(--mesh) 2.5px,#0000 0),repeating-linear-gradient(90deg,#0000 0 6.8px,var(--mesh) 0 8.3px),repeating-linear-gradient(0deg,#0000 0 6.8px,var(--mesh) 0 8.3px),linear-gradient(90deg,#1f1b3340,#1f1b3314)}
+.end:first-child::before{--post:radial-gradient(circle closest-side,#fff 0 18%,#b9b6c8 30%,#77738c 62%,#242135 78% 94%,#0000);top:-28px;bottom:-28px;right:13px;width:26px;background:var(--post) 0 0/26px 26px no-repeat,var(--post) 0 100%/26px 26px no-repeat;z-index:2}
 .end h2,.end h3{font-size:clamp(30px,3.3vw,52px);line-height:1.1;letter-spacing:-.055em;font-weight:780;margin:0;white-space:nowrap}
 .facts{min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px}
 .end p{display:flex;align-items:center;gap:12px;margin:0;color:#fff;font-size:clamp(16px,1.3vw,20px);line-height:1.4;letter-spacing:-.025em;text-wrap:balance}
@@ -531,8 +534,9 @@ html:not(.ready) header{position:relative;top:0}
  .end{--kitchen:84px;min-height:0;padding:28px 16px;gap:8px;background:linear-gradient(#fff,#fff) 50% 0/var(--line) calc(100% - var(--kitchen)) no-repeat,linear-gradient(0deg,#ff8a5c calc(var(--kitchen) - var(--line)),#fff 0 var(--kitchen),#5546ad 0)}
  .end:first-child{padding:28px 16px calc(var(--kitchen) + 24px);border:var(--line) solid #fff;border-bottom:0}
  .end+.end{padding:calc(var(--kitchen) + 24px) 16px 28px;border:var(--line) solid #fff;border-top:0;background:linear-gradient(#fff,#fff) 50% 100%/var(--line) calc(100% - var(--kitchen)) no-repeat,linear-gradient(180deg,#ff8a5c calc(var(--kitchen) - var(--line)),#fff 0 var(--kitchen),#5546ad 0)}
- .end:first-child::after{inset:auto -14px -9px;width:auto;height:18px;border-width:0 9px;
-  background:linear-gradient(#0000 7px,#fff 0 11px,#0000 0),repeating-linear-gradient(45deg,#242135 0 1.5px,#0000 0 6px),repeating-linear-gradient(-45deg,#242135 0 1.5px,#0000 0 6px),#fffdfbb8;box-shadow:4px 10px 14px #2421354d}
+ .end:first-child::after{inset:auto -12px -25px;width:auto;height:50px;filter:drop-shadow(5px 11px 6px #24213566);
+  background:linear-gradient(#fff 0 8px,#d9d5e6 10px 11px,#0000 0),linear-gradient(#f6f3ff,#cfcadf) 50% 0/10px 100% no-repeat,linear-gradient(0deg,var(--mesh) 2.5px,#0000 0),repeating-linear-gradient(0deg,#0000 0 5.8px,var(--mesh) 0 7.1px),repeating-linear-gradient(90deg,#0000 0 5.8px,var(--mesh) 0 7.1px),linear-gradient(#1f1b3340,#1f1b3314)}
+ .end:first-child::before{inset:auto -18px 9px;width:auto;height:22px;background:var(--post) 0 0/22px 22px no-repeat,var(--post) 100% 0/22px 22px no-repeat}
  /* Words cover the center line instead of crossing it. */
  .end h2,.end h3,.facts{background:#5546ad;padding:6px 12px}
  .facts{min-height:0}.gear{width:200px}

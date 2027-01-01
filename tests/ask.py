@@ -43,6 +43,16 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
             expect(box).to_have_attribute('data-note', '1')
             page.keyboard.press('8')
             expect(box).to_have_attribute('data-note', '8')
+            # Following the glowing key plays a whole song, then the screen names it.
+            for name in ('Jingle Bells', 'Happy Birthday', 'Ode to Joy'):
+                for _ in range(40):
+                    if not page.locator('.notes .next').count(): break
+                    page.locator('.notes .next').evaluate('key => key.click()')
+                expect(page.locator('.reply')).to_have_text('You just played ' + name + '!')
+                page.locator('.encore .sing').click()
+                page.locator('.encore .other').click()
+                expect(page.locator('.encore')).to_be_hidden()
+                expect(page.locator('.notes .next')).to_be_focused()
             page.keyboard.press('Escape')
             expect(box).to_have_count(0)
             expect(ask).to_be_focused()
