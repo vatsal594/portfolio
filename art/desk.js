@@ -18,6 +18,7 @@ varying vec3 world, N, rgb;
 uniform vec3 cameraPosition;
 // horizontal gaze, eyelid opening, radio meter phase (negative when silent)
 uniform vec3 expression;
+uniform float night;
 float spot(vec2 center, vec2 radius) {
   vec2 p=(world.xy-center)/radius;
   return exp(-dot(p,p));
@@ -58,6 +59,11 @@ void main(){
     c+=vec3(1.,.37,.05)*(lit ? .92 : .1*exp(-dot(p,p)*1.7));
     c*=.96+.04*cos(145.*p.y);
   }
+  else {
+    // After dark the lamp dims and the screen lights the keyboard.
+    vec3 glow=vec3(1.,.42,.14)*spot(vec2(-.1,-2.1),vec2(1.9,1.2))*max(.25,n.z)*.34;
+    c=mix(c,c*vec3(.50,.46,.66)+glow,night);
+  }
   gl_FragColor=vec4(c,1.);
 }`;
 
@@ -79,17 +85,26 @@ export async function start(desk, stop, signal) {
   canvas.setAttribute('aria-hidden','true');
   const renderer = new Renderer({canvas, alpha:true, antialias:true, dpr:Math.min(devicePixelRatio,2), powerPreference:'low-power'});
   const gl = renderer.gl;
+  const styles = new Promise((done,fail)=>{
+    if (document.querySelector('link[href="extras.css"]')) return done();
+    const link=document.createElement('link');
+    Object.assign(link,{rel:'stylesheet',href:'extras.css',onload:done,onerror:fail});
+    document.head.append(link);
+  });
   const data = await geometry(gl,signal);
   const camera = new Camera(gl,{left:-4.4,right:4.4,bottom:-3.432,top:3.432});
   camera.up.set(0,0,1);
   const expression = new Vec3(0,1,-1);
-  const program = new Program(gl,{vertex,fragment,cullFace:null,uniforms:{expression:{value:expression}}});
+  const night = {value:0};
+  const program = new Program(gl,{vertex,fragment,cullFace:null,uniforms:{expression:{value:expression},night}});
   if (!gl.getProgramParameter(program.program, gl.LINK_STATUS)) throw new Error('Shader unavailable');
   const mesh = new Mesh(gl,{geometry:data,program,frustumCulled:false});
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const origin = [.3,-.70,1.39];
-  let yaw=.406, pitch=.409, frame=0, drag;
+  const home = {yaw:.406,pitch:.409,zoom:1,x:.3,y:-.70,z:1.39};
+  const origin = [home.x,home.y,home.z];
+  let yaw=home.yaw, pitch=home.pitch, zoom=1, frame=0, drag;
   const render=()=>{
+    camera.orthographic({zoom});
     const r=16*Math.cos(pitch);
     camera.position.set(origin[0]+r*Math.sin(yaw),origin[1]-r*Math.cos(yaw),origin[2]+16*Math.sin(pitch));
     camera.lookAt(origin);
@@ -118,6 +133,22 @@ export async function start(desk, stop, signal) {
     }
     step(t0);
   }
+  // Glide to a close-up. Every value moves together so the shot stays framed.
+  function fly(shot, time=900, done) {
+    cancelAnimationFrame(frame);
+    const from={yaw,pitch,zoom,x:origin[0],y:origin[1],z:origin[2]}, t0=performance.now();
+    expression.y=1;
+    function step(t) {
+      const u=reduced.matches ? 1 : Math.min(1,Math.max(0,(t-t0)/time));
+      const k=u<.5 ? 4*u*u*u : 1-Math.pow(2-2*u,3)/2;
+      const at=key=>from[key]+(shot[key]-from[key])*k;
+      yaw=at('yaw'); pitch=at('pitch'); zoom=at('zoom');
+      origin[0]=at('x'); origin[1]=at('y'); origin[2]=at('z');
+      render();
+      if (u<1) frame=requestAnimationFrame(step); else done?.();
+    }
+    step(t0);
+  }
   function resize() {
     renderer.setSize(desk.clientWidth,desk.clientHeight);
     render();
@@ -142,6 +173,37 @@ export async function start(desk, stop, signal) {
     }
     return link;
   }
+  const stops = [
+    ['.crt','I built Margin IQ to price partner quotes. By my estimate, 12 minutes became 2.','Open work',{yaw:.12,pitch:.2,zoom:1.9,x:0,y:-.9,z:1.95}],
+    ['.keys','I joined Newfold Digital in 2025 to look after key accounts.','Open experience',{yaw:-.2,pitch:.72,zoom:2,x:-.1,y:-2.4,z:.25}],
+    ['.plant','I’m based in Mumbai, with a computer science degree.','Open about',{yaw:-.3,pitch:.3,zoom:2.3,x:-2.5,y:-.5,z:1.15}],
+    ['.radio','Tune in and say hello.','Open contact',{yaw:.5,pitch:.28,zoom:2.4,x:2.95,y:-.35,z:.95}]
+  ].map(([selector,text,action,shot])=>({link:desk.querySelector(selector),text,action,shot}));
+  const guide=document.createElement('div');
+  guide.className='guide';
+  guide.setAttribute('role','group');
+  guide.setAttribute('aria-label','Desk tour');
+  const words=document.createElement('p'), next=document.createElement('button'), open=document.createElement('button');
+  words.setAttribute('aria-live','polite');
+  open.className='open-stop';
+  guide.append(words,next,open);
+  let tour=-1;
+  function setTour(i, move=true) {
+    tour=i;
+    const stop=stops[i];
+    words.hidden=open.hidden=!stop;
+    words.textContent=stop ? stop.text : '';
+    next.textContent=!stop ? 'Take the tour' : i<stops.length-1 ? 'Next stop' : 'End tour';
+    if (stop) open.textContent=stop.action;
+    if (move) fly(stop ? stop.shot : home);
+  }
+  next.addEventListener('click',()=>setTour(tour+1<stops.length ? tour+1 : -1),{signal});
+  open.addEventListener('click',()=>{ const {link}=stops[tour]; setTour(-1,false); fly(home); link.click(); },{signal});
+  setTour(-1,false);
+  const lights=()=>{ night.value=document.documentElement.classList.contains('night')?1:0; };
+  const themes=new MutationObserver(()=>{lights();render()});
+  themes.observe(document.documentElement,{attributeFilter:['class']});
+  lights();
   const status = desk.querySelector('[role=status]');
   const hint = 'Drag to rotate · Tap an object';
   const on = (el,event,fn)=>el.addEventListener(event,fn,{signal});
@@ -173,11 +235,14 @@ export async function start(desk, stop, signal) {
     frame=requestAnimationFrame(render);
   });
   on(canvas,'pointerup',e=>{
-    if(drag?.id===e.pointerId && !drag.moved) pick(e)?.click();
+    if(drag?.id!==e.pointerId || drag.moved) return;
+    const link=pick(e), stop=stops.find(s=>s.link===link);
+    if (stop) fly(stop.shot,520,()=>{link.click();fly(home,700);setTour(-1,false)});
   });
   on(canvas,'pointerleave',()=>{status.textContent=hint});
   on(canvas,'lostpointercapture',()=>{drag=null;canvas.style.cursor='grab';status.textContent=hint});
   function rotate(dir){
+    if (tour>=0 || zoom!==1) { setTour(-1,false); fly(home,600); return; }
     if(!dir) turn(yaw+Math.atan2(Math.sin(.406-yaw),Math.cos(.406-yaw)),.409,true);
     else turn(yaw+dir*.68);
   }
@@ -190,10 +255,14 @@ export async function start(desk, stop, signal) {
     }
   });
   signal.throwIfAborted();
-  desk.prepend(canvas);
+  await styles;
+  signal.throwIfAborted();
+  desk.prepend(canvas,guide);
   observer.observe(desk);
   signal.addEventListener('abort',()=>{
     observer.disconnect();
+    themes.disconnect();
+    guide.remove();
     cancelAnimationFrame(meterFrame);
     cancelAnimationFrame(frame);
     canvas.remove();

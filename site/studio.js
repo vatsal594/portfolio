@@ -5,11 +5,19 @@ function setChromeColor() {
   document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--sky').trim();
 }
 setChromeColor();
-theme.onclick = () => {
+function switchTheme() {
   const dark = root.classList.toggle('night');
   theme.setAttribute('aria-pressed', dark);
   setChromeColor();
   try { localStorage.setItem('studio-night', dark ? '1' : '0'); } catch {}
+}
+theme.onclick = () => {
+  if (!document.startViewTransition || !motion.matches) return switchTheme();
+  const r = theme.getBoundingClientRect();
+  const at = ' at '+(r.left+r.width/2)+'px '+(r.top+r.height/2)+'px)';
+  document.startViewTransition(switchTheme).ready.then(() => root.animate(
+    {clipPath:['circle(0'+at,'circle(150vmax'+at]},
+    {duration:650, easing:'ease-in', pseudoElement:'::view-transition-new(root)'})).catch(() => {});
 };
 
 const layouts = document.querySelectorAll('.modes button');
@@ -302,13 +310,12 @@ scene.addEventListener('pointermove', e => {
                         ((e.clientY-rect.top)/rect.height-.43)*16+'px)';
 });
 scene.addEventListener('pointerleave', ()=>gaze.style.transform='');
-if ('IntersectionObserver' in window && motion.matches) {
-  const observer = new IntersectionObserver(entries=>{
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      observer.unobserve(entry.target);
-      if (entry.boundingClientRect.top > innerHeight * .5) entry.target.classList.add('arrive');
-    }
-  },{rootMargin:'0px 0px 0px'});
-  document.querySelectorAll('.lower,.section-head,.project').forEach(item=>observer.observe(item));
-}
+if (motion.matches && matchMedia('(hover:hover)').matches) import('./pointer.js');
+
+const play = document.querySelector('.play');
+play.hidden = !(window.WebGLRenderingContext && window.ResizeObserver);
+play.onclick = async () => {
+  play.disabled = true;
+  try { (await import('./play.js')).open(play); }
+  catch { play.textContent = 'The game couldn’t load'; }
+};

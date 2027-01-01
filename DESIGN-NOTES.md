@@ -1,0 +1,49 @@
+# Design notes
+
+Research and decisions from 1 January 2027. Add to this file when trying something new.
+
+## What I studied
+
+| Project | License | What works | What I took from it |
+| --- | --- | --- | --- |
+| [Bruno Simon, 2025](https://github.com/brunosimon/folio-2025) | MIT | The whole site is a toy you drive. Playing is the introduction. | Give visitors one thing to play that could only belong to this person. |
+| [Henry Heffernan](https://github.com/henryjeff/portfolio-website) | MIT | A 3D desk whose old computer you move in on. | The closest relative of our desk, so let the camera travel to each object. |
+| [Hamish Williams](https://github.com/HamishMW/portfolio) | MIT | One shader object in the hero, calm type and careful theme changes. | One strong 3D moment beats several weak ones. |
+| [Brittany Chiang](https://github.com/bchiang7/v4) | MIT | Everything is readable at once. | Keep the work and contact links visible without playing. |
+| [Moncy Yohannan](https://github.com/MoncyDev/Portfolio-Website) | Learning only, assets reserved | Large type and a character that reacts. | A warning on weight: 4.9 MB had loaded and it was still loading after nine seconds. |
+| [ITom](https://github.com/ITomPoland/portfolio-itom) | MIT | A room to walk through. | Interesting, but the navigation would get in a recruiter’s way. |
+| [React Bits](https://github.com/DavidHDev/react-bits) | MIT with Commons Clause | Hundreds of effects with live controls. | Depth that follows the pointer. Most effects look familiar already because so many sites use them. |
+
+No code, models or artwork were copied from these projects.
+
+## Libraries
+
+| Option | Decision |
+| --- | --- |
+| [OGL](https://github.com/oframe/ogl) | Use. Already installed, released under the Unlicense, and small enough for the game and the desk. |
+| Three.js, React Three Fiber, drei | Skip. They suit large scenes, and would mean a much bigger download or a rewrite. |
+| [Lenis](https://github.com/darkroomengineering/lenis) | Skip. Native scrolling feels right on phones. |
+| [Motion](https://github.com/motiondivision/motion), GSAP | Skip. CSS and the View Transitions API cover what we need. |
+
+## What was built
+
+1. **Table tennis.** Vatsal says he is up for a game, so visitors can play one. It speeds up as the rally grows.
+2. **Desk tour.** The camera flies to the computer, keyboard, plant and radio. Each stop has one fact and a link.
+3. **Night desk.** Dark mode dims the 3D room, and the screen lights the keyboard.
+4. **Theme reveal.** The new theme opens in a circle from the button.
+5. **Layered project art.** On desktop the cards lean towards the pointer and their parts sit at different depths.
+
+The fade-up on every section was removed. It is the most common effect on template portfolios, and the page feels faster without it.
+
+## Rules to keep
+
+- The first visit stays light. 3D loads only after a tap.
+- Content never depends on an effect.
+- Anything that moves has a keyboard route and a reduced-motion version. The game still moves, because the visitor starts it.
+- A new effect needs a reason that comes from Vatsal’s life or work.
+
+## Ideas for later
+
+- Let the computer screen show a tiny version of the selected project.
+- Model a pickleball paddle for the desk in Blender.
+- Play the game’s ball sounds, off by default.

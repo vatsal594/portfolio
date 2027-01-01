@@ -6,7 +6,8 @@
     "build": "node build.mjs",
     "deploy": "bash scripts/publish-pages.sh",
     "test": "python3 tests/portfolio.py",
-    "desk": "esbuild art/desk.js --bundle --minify --format=esm --outfile=site/orbit.js"
+    "desk": "esbuild art/desk.js --bundle --minify --format=esm --outfile=site/orbit.js",
+    "game": "esbuild art/game.js --bundle --minify --format=esm --outfile=site/game.js"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

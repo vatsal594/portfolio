@@ -10,6 +10,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 
 - [x] Give the 3D computer expressions that react to rotating and resetting the desk.
 - [x] Add an optional radio sound with a visible response. Keep contact navigation available. Select **Radio** beside **Explore in 3D** for the sound, or tap the orange radio for Contact.
+- [x] Add a guided 3D desk tour, night lighting, a playable table tennis rally, a theme reveal and layered project art. Built on `playful-3d`, pending deployment.
 - [x] Improve section transitions and test keyboard, touch and reduced motion.
 - [ ] Verify on physical Android and iPhone devices. Browser emulation is tracked separately.
 

@@ -32,11 +32,19 @@ Serve only `dist/` after the build. No analytics or tracking scripts are enabled
 
 ## Interactive desk
 
-The site ships a poster first. Choosing Explore in 3D requests a 60 KB local viewer and a 151 KB compressed mesh. The original illustration and links remain the fallback if WebGL, gzip decompression or the model is unavailable. Use a horizontal drag, the arrow controls or the keyboard to rotate. Home resets the camera and Escape leaves the viewer. Clicking a prop opens its section.
+The site ships a poster first. Choosing Explore in 3D requests a 63 KB local viewer and a 151 KB compressed mesh. The original illustration and links remain the fallback if WebGL, gzip decompression or the model is unavailable. Use a horizontal drag, the arrow controls or the keyboard to rotate. Home resets the camera and Escape leaves the viewer. Clicking a prop opens its section.
 
 I compared [Three.js](https://github.com/mrdoob/three.js), [model-viewer](https://github.com/google/model-viewer), [OGL](https://github.com/oframe/ogl) and [Khronos sample models](https://github.com/KhronosGroup/glTF-Sample-Assets). OGL supports a custom CRT shader and picking the desk objects in one mesh. Keeping the Blender geometry means the interactive version matches the poster. No third-party models are included.
 
 The committed viewer uses OGL 1.0.11 (Unlicense) and esbuild. To edit it, run `npm ci`, change `art/desk.js`, then run `npm run desk`. To rebuild the model, run `DESK_MESH=1 blender -b --python-exit-code 1 --python art/studio.py` from the project root. Run `python3 tests/desk.py` with a WebGL-capable Chromium installation to check both the viewer and its fallback.
+
+**Take the tour** flies the camera to the four props with a short caption and a link to each section. With reduced motion the camera jumps instead. In dark mode the scene dims and the screen lights the keyboard. Edit the stops in `art/desk.js`.
+
+## Table tennis
+
+**Play me at table tennis** in Beyond Work loads a small game from `site/play.js`, `site/game.js` and `site/extras.css`. All shapes are generated in `art/game.js`. Rebuild with `npm run game`. Move with a pointer, a finger or the arrow keys, and press Escape to leave. The best rally stays in the visitor’s browser. Run `python3 tests/play.py` to check the game, tour and theme change.
+
+## Radio
 
 The **Radio** button creates a one-second Web Audio tuning effect locally on activation. Its meter works in the illustration and the 3D view. The orange radio still opens Contact. With reduced motion the meter stays still and the reset wink is disabled.
 
