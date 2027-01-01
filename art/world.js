@@ -6,6 +6,7 @@ import { gear } from './gear.js';
 import { net } from './net.js';
 import { cover } from './projects.js';
 import { mumbai } from './mumbai.js';
+import { talk } from './talk.js';
 
 export async function start() {
   await document.fonts.load('800 80px PlusJakartaSans');
@@ -44,4 +45,16 @@ export async function start() {
   }
   settled();
   document.documentElement.dataset.world = 'ready';
+  // The last desk waits until the visitor is a few screens away. Its still picture stands in until then.
+  const desk = find('.talk');
+  new IntersectionObserver(async (seen, watch) => {
+    if (!seen.at(-1).isIntersecting) return;
+    watch.disconnect();
+    try {
+      await idle();
+      const view = await talk(desk);
+      await idle();
+      await view.begin();
+    } catch (e) { console.warn('Desk unavailable', e.message); }
+  }, {rootMargin:'250% 0px'}).observe(desk);
 }

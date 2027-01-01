@@ -10,7 +10,7 @@ The case studies let visitors price a domain and preview a quote, compare season
 
 ## Run locally
 
-The 3D scenes live in `art/kit.js`, `keys.js`, `journey.js`, `globe.js`, `gear.js`, `athlete.js`, `net.js`, `projects.js`, `mumbai.js`, `finish.js` (surfaces, bloom and color grading) and `world.js`. They use three.js (MIT, see `site/world-LICENSE.txt`). Run `npm install` and `npm run world` to rebuild `site/world.js`. It loads after the page, and visitors without WebGL get a plain version.
+The 3D scenes live in `art/kit.js`, `keys.js`, `journey.js`, `globe.js`, `gear.js`, `athlete.js`, `net.js`, `talk.js`, `projects.js`, `mumbai.js`, `finish.js` (surfaces, bloom and color grading) and `world.js`. They use three.js (MIT, see `site/world-LICENSE.txt`). Run `npm install` and `npm run world` to rebuild `site/world.js`. It loads after the page, and visitors without WebGL get a plain version.
 
 Run `npm start` and open http://127.0.0.1:4173/. The script uses Python 3. You can also serve `site/` directly. The website uses plain HTML, CSS and JavaScript with local fonts and images.
 
