@@ -252,6 +252,7 @@ function closeDesk(failed=false) {
   orbit.hidden = true;
   start.hidden = false;
   start.removeAttribute('aria-busy');
+  if (failed) crt.onclick = null;
   statusLine.textContent = failed ? '3D unavailable. The desk links still work.' : '';
   start.focus({preventScroll:true});
 }
@@ -277,6 +278,15 @@ start.onclick=async()=>{
   } finally {
     clearTimeout(timer);
   }
+};
+
+// Without 3D the computer stays a plain link to Work.
+const crt = scene.querySelector('.crt');
+if (!start.hidden) crt.onclick = e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  scene.dataset.show = '';
+  start.click();
 };
 
 const menu = document.querySelector('.menu');

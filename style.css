@@ -139,8 +139,8 @@ footer{padding:30px 0 44px;font-size:14px;justify-content:space-between}footer a
 .detail{margin-top:20px}.detail p{overflow-wrap:anywhere}.detail p+p{margin-top:18px}
 .tech{font-size:14px;font-weight:700}
 .source{margin-top:22px;gap:7px;font-weight:750;color:var(--ink);width:fit-content}
-dialog{width:540px;color:var(--ink);background:var(--panel);padding:38px;border:0;border-radius:25px;max-width:min(92vw,540px);max-height:89dvh;overscroll-behavior:contain}
-dialog[open] .body{display:flex;flex-direction:column;max-height:calc(89vh - 76px);max-height:calc(89dvh - 76px)}
+dialog{color:var(--ink);background:var(--panel);padding:38px;border:0;border-radius:25px;overscroll-behavior:contain}
+dialog[open] .body{display:flex;flex-direction:column}
 dialog .detail{overflow:auto;overscroll-behavior:contain;padding:6px 8px 10px;margin:14px -8px -10px}
 dialog::backdrop{background:#12171290}
 body:has(dialog[open]){overflow:hidden}
@@ -167,7 +167,6 @@ input[type=range]{width:100%;margin:9px 0;min-height:36px;accent-color:#1f9369;c
  .list h3{font-size:21px}.list .caption p{font-size:14px}.lower{display:block;padding:45px 0}.lower h2{width:auto;margin-bottom:22px}
  #work{padding:30px 0 50px}.section-head{margin-bottom:24px}h2{font-size:clamp(29px,7.7vw,46px)}
  .modes{padding:2px}.modes button{width:40px;height:40px}
- dialog{padding:26px 22px}dialog[open] .body{max-height:calc(89vh - 52px);max-height:calc(89dvh - 52px)}.close{top:15px;right:13px}dialog h2{font-size:clamp(24px,7.5vw,31px)}
 }
 @media(max-width:440px){nav{gap:15px}.theme{margin-left:14px}nav a{gap:1px}nav .icon{width:13px}}
 @media(max-width:360px){.wrap{width:91%}nav{gap:12px;font-size:13px}.theme{margin-left:10px}.actions{gap:12px;font-size:13px}.pill{padding-inline:14px}.network{gap:6px}h1{font-size:68px}}
