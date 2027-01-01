@@ -1,6 +1,6 @@
 # Vatsal Savani portfolio · release tracker
 
-The goal is a portfolio that explains Vatsal’s work with partners, lets someone try an example on a phone and makes it easy to contact him. The current private version stays available during development.
+The goal is a portfolio that explains Vatsal’s work with partners, lets someone try an example on a phone and makes it easy to contact him. The previous preview remains available for comparison.
 
 | Phase | Status | Completion check |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 | 2. Visual design | Complete | Apply ideas from the reference collection. Review the result on small and large screens, including dark mode. |
 | 3. Work samples | Complete | Make pricing tangible, show what Vatsal personally did and protect confidential material. |
 | 4. Quality | Complete | Test touch, keyboard, motion preferences, failures, performance, résumé, search metadata and social card. |
-| 5. Delivery | In progress | Verify the preview and source archive, prepare a clean deployment and document publication status. |
+| 5. Delivery | Complete | Verify the preview and source archive, prepare a clean deployment and document publication status. |
 
 ## Release decisions
 
@@ -30,3 +30,9 @@ Built the public [Margin IQ source](https://github.com/vatsal594/Margin-IQ/tree/
 - Measured page resources including HTML totaled 149,520 bytes at 390 px and 241,766 bytes at 1440 px. The test includes regression limits of 165 KB and 260 KB. The résumé and product screenshot load separately.
 - The axe-core 4.14.1 checks found no violations across the phone, partner quote, three project dialogs, dark mode and list views. A physical device and assistive technology review would complement these automated tests.
 - Verified the 1200 × 630 share artwork and a build with a test HTTPS origin. A real social network preview depends on a public website URL.
+
+## Delivery
+
+The [studio-v2 release](https://github.com/vatsal594/portfolio/tree/studio-v2) contains the refreshed portfolio. Verified the downloadable source ZIP and the served files. On the served preview, a simulated phone completed the quote, screenshot and résumé download flow. A separate clone of studio-v1 matched the original website files byte for byte.
+
+The source repository is public by request. The hosted review preview is private. No production deployment, domain purchase, DNS change or visitor analytics was requested in the GitHub delivery decision.
