@@ -1,0 +1,20 @@
+/* Loaded with the 3D desk or the table tennis game, never on the first visit. */
+.studio canvas{mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent),linear-gradient(0deg,transparent,#000 9% 93%,transparent);mask-composite:intersect}
+.guide{position:absolute;z-index:2;top:2%;left:50%;translate:-50% 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;max-width:min(92%,430px);width:max-content;background:var(--panel);border:1px solid var(--edge);border-radius:24px;box-shadow:0 3px 14px #33206316;padding:3px 6px;font-size:14px;letter-spacing:-.02em}
+.guide p{flex:1 1 100%;padding:10px 12px 2px;color:var(--ink);font-size:15px;line-height:1.45;font-weight:600;text-align:center}
+.guide button{min-height:44px;padding:0 14px;font-weight:720;border-radius:22px}
+.guide button:hover{color:var(--violet)}
+.guide .open-stop{background:var(--ink);color:var(--bg)}
+.guide .open-stop:hover{color:var(--bg);background:var(--violet)}
+.night .guide .open-stop:hover{color:#191725}
+.game{margin-top:32px;border-radius:26px;background:var(--sky);overflow:hidden;position:relative}
+.game:focus{outline:none}.game:focus-visible{outline:3px solid var(--violet);outline-offset:4px}
+.court{position:relative;aspect-ratio:1.5}
+.court canvas{position:absolute;inset:0;touch-action:pan-y;cursor:none}
+.game-bar{display:flex;align-items:center;gap:12px;padding:12px 12px 0 22px;font-weight:720;letter-spacing:-.03em}
+.score{font-size:20px;font-variant-numeric:tabular-nums}
+.game-bar button{margin-left:auto;min-height:44px;padding:0 16px;font-weight:720}
+.game [role=status]{justify-content:center;padding:0 18px 20px;font-size:16px;max-width:none;color:var(--soft)}
+.again{position:absolute;left:50%;top:50%;translate:-50% -50%;background:var(--ink);color:var(--bg);border-radius:40px;min-height:52px;padding:0 28px;font-weight:740}
+.again[hidden]{display:none}
+@media(max-width:780px){.court{aspect-ratio:1}.game{border-radius:20px}}
