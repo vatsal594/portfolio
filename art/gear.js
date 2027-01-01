@@ -1,19 +1,21 @@
-// Beyond work: a dumbbell and a table tennis bat that turn with the pointer and react to a tap.
+// Beyond work: an athlete with a dumbbell, and a table tennis bat that turn with the pointer and react to a tap.
 import { ExtrudeGeometry, Group, LatheGeometry, Mesh, MeshStandardMaterial, PlaneGeometry, Shape, ShadowMaterial, SphereGeometry, TorusGeometry, Vector2 } from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
-import { calm, label, ORANGE, stage, toy, tube } from './kit.js';
+import { calm, label, ORANGE, pause, smooth, stage, toy, tube } from './kit.js';
 import { grainy, weathered } from './finish.js';
+import { athlete } from './athlete.js';
 
+const TILT = .55; // How far the athlete leans toward the viewer
 const side = [0, 0, Math.PI / 2], far = {ground:-9, rise:1};
 const spin = (points, sides = 48) => new LatheGeometry(points.map(p => new Vector2(...p)), sides);
-// A rubber hex dumbbell with a knurled chrome grip and a printed end.
-function dumbbell() {
+// A rubber hex dumbbell with a knurled chrome grip and a printed end. The athlete's version has a slimmer, longer grip.
+function dumbbell(slim = 1, out = 0) {
   const g = new Group(), grain = grainy();
-  const chrome = weathered(grain, {wear:.1, scale:1.2, bump:.006, blocks:-1, metalness:1, roughness:.2, ...far}), rubber = weathered(grain, {wear:.3, scale:2.6, bump:.012, roughness:.62, ...far});
+  const chrome = weathered(grain, {wear:.1, scale:1.2, bump:.006, blocks:slim < 1 ? 0 : -1, metalness:1, roughness:.2, ...far}), rubber = weathered(grain, {wear:.3, scale:2.6, bump:.012, roughness:.62, ...far});
   const print = weathered(grain, {wear:.25, scale:2, bump:.004, roughness:.5, ...far});
-  const grip = spin([[0, -.84], [.15, -.84], [.145, -.66], [.15, -.52], [.18, -.25], [.192, 0], [.18, .25], [.15, .52], [.145, .66], [.15, .84], [0, .84]]);
+  const grip = spin([[0, -.84], [.15, -.84], [.145, -.66], [.15, -.52], [.18, -.25], [.192, 0], [.18, .25], [.15, .52], [.145, .66], [.15, .84], [0, .84]].map(([r, y]) => [r * slim, y * (1 + out / .84)]));
   const bars = [[grip, '#dfe1e8', [0, 0, 0], side]];
-  for (const s of [-1, 1]) bars.push([spin([[0, -.07], [.27, -.07], [.3, -.04], [.3, .04], [.27, .07], [0, .07]]), '#d3d5dd', [s * .73, 0, 0], side]);
+  for (const s of [-1, 1]) bars.push([spin([[0, -.07], [.27, -.07], [.3, -.04], [.3, .04], [.27, .07], [0, .07]].map(([r, y]) => [r * (slim + 1) / 2, y])), '#d3d5dd', [s * (.73 + out), 0, 0], side]);
   const hex = new Shape(), R = .7, cut = .09;
   for (let i = 0; i < 6; i++) {
     const at = k => [Math.cos(k * Math.PI / 3) * R, Math.sin(k * Math.PI / 3) * R], [x, y] = at(i), [ax, ay] = at(i - 1), [bx, by] = at(i + 1), k = cut / R;
@@ -28,10 +30,10 @@ function dumbbell() {
   });
   paint();
   for (const s of [-1, 1]) {
-    heads.push([block.clone(), '#26242c', [s * 1.24, 0, 0], [0, Math.PI / 2, 0]], [new TorusGeometry(.47, .03, 10, 56), '#26242c', [s * 1.73, 0, 0], [0, Math.PI / 2, 0]]);
-    rings.push([new TorusGeometry(.4, .016, 8, 56), ORANGE, [s * 1.732, 0, 0], [0, Math.PI / 2, 0]]);
+    heads.push([block.clone(), '#26242c', [s * (1.24 + out), 0, 0], [0, Math.PI / 2, 0]], [new TorusGeometry(.47, .03, 10, 56), '#26242c', [s * (1.73 + out), 0, 0], [0, Math.PI / 2, 0]]);
+    rings.push([new TorusGeometry(.4, .016, 8, 56), ORANGE, [s * (1.732 + out), 0, 0], [0, Math.PI / 2, 0]]);
     const mark = new Mesh(new PlaneGeometry(.62, .62), new MeshStandardMaterial({map, transparent:true, roughness:.55, polygonOffset:true, polygonOffsetFactor:-2}));
-    mark.position.x = s * 1.735;
+    mark.position.x = s * (1.735 + out);
     mark.rotation.y = s * Math.PI / 2;
     g.add(mark);
   }
@@ -65,9 +67,9 @@ function bat() {
   return g;
 }
 
-export function gear(host, kind) {
+export async function gear(host, kind) {
   const view = stage(host, {fov:24, shadow:3.2}), {scene, camera} = view;
-  const thing = kind === 'bat' ? bat() : dumbbell();
+  const thing = kind === 'bat' ? bat() : new Group();
   scene.add(thing);
   // Studio light: bright enough for chrome to sparkle, with a soft shadow on the court behind.
   const {sun, sky} = view, court = new Mesh(new PlaneGeometry(9, 9), new ShadowMaterial({color:'#170f45', opacity:.34}));
@@ -81,7 +83,21 @@ export function gear(host, kind) {
   sky.intensity = .35;
   scene.environmentIntensity = .85;
   if (thing.ball) scene.add(thing.ball);
-  view.fit = () => { camera.position.set(0, 0, kind === 'bat' ? 10.4 : 9.6); };
+  let man, weight;
+  if (kind !== 'bat') {
+    man = athlete(innerWidth < 800 ? .8 : 1);
+    for (const step of man.steps) { await pause(); step(); }
+    thing.add(man, weight = dumbbell(.52, .14));
+    // He stands on the court, seen from high up, and his shadow falls behind him.
+    court.position.set(0, 0, 0);
+    court.rotation.x = -Math.PI / 2;
+    thing.add(court);
+    thing.position.y = -2.12;
+    thing.rotation.x = TILT;
+    sun.position.set(-2.2, 9, 8);
+    Object.assign(sun.shadow.camera, {left:-4, right:4, top:4, bottom:-4});
+  }
+  view.fit = () => { camera.position.set(0, 0, kind === 'bat' ? 10.4 : 14.6); };
   const lean = {x:0, y:0, tx:0, ty:0};
   if (!calm.matches) host.parentNode.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
@@ -90,7 +106,7 @@ export function gear(host, kind) {
     lean.ty = (e.clientY - r.top - r.height / 2) / r.height;
   }, {passive:true});
   let lift = -9, clock = 0, count = 0;
-  const act = () => { if (clock - lift > 1) lift = clock; view.wake(); };
+  const act = () => { if (clock - lift > (man ? 6 : 1)) lift = clock; view.wake(); };
   host.addEventListener('pointerenter', act);
   host.addEventListener('click', act);
   view.warm = [() => view.frame(0, 0)];
@@ -107,9 +123,15 @@ export function gear(host, kind) {
       const hop = Math.abs(Math.sin(clock * 2.6));
       thing.ball.position.set(1.5 + lean.x * .2, .9 + hop * (.55 + up * .5), .5);
     } else {
-      // It lifts like a curl when tapped.
-      thing.position.y = Math.sin(clock * 1.1 + 1) * .05 + up * .6;
-      thing.rotation.set(.35 + Math.sin(clock * .7) * .12 + up * 2.09, -.5 + lean.x * .8 + Math.sin(clock * .5) * .1, .2 - lean.y * .4 - up * .25);
+      // A slow press: a small dip of the knees, up, a hold overhead and a controlled way down.
+      if (calm.matches) lift = clock - 2.6;
+      else if (clock - lift > 8) lift = clock;
+      const s = clock - lift, p = smooth((s - .55) / 1.35) * (1 - smooth((s - 3.4) / 1.9)), still = 1 - smooth(s * 2) * (1 - smooth((s - 5.2) / .8));
+      const dip = .1 * smooth(s / .45) * (1 - smooth((s - .5) / .4)) + .04 * smooth((s - 4.7) / .5) * (1 - smooth((s - 5.3) / .7));
+      const breath = Math.sin(clock * 1.9) * .012 * still, [y, z] = man.pose(p + breath * .5, dip - breath);
+      weight.position.set(0, y, z);
+      weight.rotation.set(.35 - p * .5, 0, Math.sin(clock * 1.3) * .012 * p);
+      thing.rotation.y = -.48 + lean.x * .35;
     }
     return true;
   };
