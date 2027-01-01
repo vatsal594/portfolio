@@ -32,13 +32,15 @@ Serve only `dist/` after the build. No analytics or tracking scripts are enabled
 
 ## Interactive desk
 
-The site ships a poster first. Choosing Explore in 3D requests a 63 KB local viewer and a 151 KB compressed mesh. The original illustration and links remain the fallback if WebGL, gzip decompression or the model is unavailable. Use a horizontal drag, the arrow controls or the keyboard to rotate. Home resets the camera and Escape leaves the viewer. Clicking a prop opens its section.
+The site ships a poster first. Choosing Explore in 3D requests a 72 KB local viewer and a 151 KB compressed mesh. The original illustration and links remain the fallback if WebGL, gzip decompression or the model is unavailable. Use a horizontal drag, the arrow controls or the keyboard to rotate. Home resets the camera and Escape leaves the viewer. Clicking a prop opens its section.
 
 I compared [Three.js](https://github.com/mrdoob/three.js), [model-viewer](https://github.com/google/model-viewer), [OGL](https://github.com/oframe/ogl) and [Khronos sample models](https://github.com/KhronosGroup/glTF-Sample-Assets). OGL supports a custom CRT shader and picking the desk objects in one mesh. Keeping the Blender geometry means the interactive version matches the poster. No third-party models are included.
 
 The committed viewer uses OGL 1.0.11 (Unlicense) and esbuild. To edit it, run `npm ci`, change `art/desk.js`, then run `npm run desk`. To rebuild the model, run `DESK_MESH=1 blender -b --python-exit-code 1 --python art/studio.py` from the project root. Run `python3 tests/desk.py` with a WebGL-capable Chromium installation to check both the viewer and its fallback.
 
 **Take the tour** flies the camera to the four props with a short caption and a link to each section. With reduced motion the camera jumps instead. In dark mode the scene dims and the screen lights the keyboard. Edit the stops in `art/desk.js`.
+
+Tap the computer to show a project on its screen, and tap again for the next one. The pictures are drawn on a canvas by `art/screen.js` and use sample data. The screen remembers the case study read last. Keep the project names there the same as the headings in `site/index.html`.
 
 ## Table tennis
 

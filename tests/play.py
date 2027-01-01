@@ -55,10 +55,26 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(Handler, directory=str(site)))
             expect(play).to_be_focused()
 
             page.locator('.start-desk').click()
-            step = page.locator('.guide button').first
+            step = page.locator('.guide button').nth(1)
             expect(step).to_have_text('Take the tour', timeout=10000)
-            for target in ('work','experience','about','contact'):
+            step.click()
+            words = page.locator('.guide p')
+            swap = page.get_by_role('button', name='Next project')
+            for name in ('Margin IQ','ResellerClub','dashboard'):
+                expect(words).to_contain_text(name)
+                swap.click()
+            expect(words).to_contain_text('Margin IQ')
+            page.locator('.open-stop').click()
+            expect(page.locator('dialog h2')).to_have_text('Margin IQ')
+            page.locator('.pager .next').click()
+            page.keyboard.press('Escape')
+            # Back at the desk, the computer shows the project read last.
+            expect(words).to_contain_text('ResellerClub')
+            expect(page.locator('.open-stop')).to_be_focused()
+            expect(swap).to_be_visible()
+            for target in ('experience','about','contact'):
                 step.click()
+                expect(swap).to_be_hidden()
                 expect(page.locator('.open-stop')).to_have_text('Open '+target)
             expect(step).to_have_text('End tour')
             page.locator('.open-stop').click()

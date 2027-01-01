@@ -7,6 +7,8 @@
 .guide .open-stop{background:var(--ink);color:var(--bg)}
 .guide .open-stop:hover{color:var(--bg);background:var(--violet)}
 .night .guide .open-stop:hover{color:#191725}
+@media(max-width:780px){.guide{gap:2px 4px}.guide button{padding:0 11px}.guide p{padding-top:7px}}
+@media(max-width:360px){.guide{max-width:100%}.guide button{padding:0 8px;font-size:13px}}
 .game{margin-top:32px;border-radius:26px;background:var(--sky);overflow:hidden;position:relative}
 .game:focus{outline:none}.game:focus-visible{outline:3px solid var(--violet);outline-offset:4px}
 .court{position:relative;aspect-ratio:1.5}

@@ -1,5 +1,6 @@
 // On-demand viewer of the same Blender scene used for the hero image.
-import { Renderer, Camera, Geometry, Mesh, Program, Raycast, Vec3 } from 'ogl';
+import { Renderer, Camera, Geometry, Mesh, Program, Raycast, Texture, Vec3 } from 'ogl';
+import { projects, paint } from './screen.js';
 
 const vertex = `
 attribute vec3 position, normal, color;
@@ -19,6 +20,9 @@ uniform vec3 cameraPosition;
 // horizontal gaze, eyelid opening, radio meter phase (negative when silent)
 uniform vec3 expression;
 uniform float night;
+// project visibility, static amount, static seed
+uniform vec3 screen;
+uniform sampler2D tScreen;
 float spot(vec2 center, vec2 radius) {
   vec2 p=(world.xy-center)/radius;
   return exp(-dot(p,p));
@@ -56,7 +60,13 @@ void main(){
       float h=.26+.17*sin(bar*2.2+expression.z);
       lit=abs(bar)<4. && abs(world.x-.18*bar)<.065 && abs(p.y)<h;
     }
-    c+=vec3(1.,.37,.05)*(lit ? .92 : .1*exp(-dot(p,p)*1.7));
+    vec3 amber=vec3(1.,.37,.05);
+    vec3 face=amber*(lit ? .92 : .1*exp(-dot(p,p)*1.7));
+    float ink=texture2D(tScreen,vec2((world.x+1.26)/2.52,(world.z-1.17)/1.9)).r;
+    vec3 project=mix(amber,vec3(1.,.66,.34),smoothstep(.7,1.,ink))*ink+amber*.06;
+    c+=mix(face,project,expression.z>=0. ? 0. : screen.x);
+    float dust=fract(sin(dot(floor(world.xz*24.),vec2(12.99,78.23))+screen.z)*43758.5);
+    c+=vec3(1.,.5,.2)*dust*screen.y;
     c*=.96+.04*cos(145.*p.y);
   }
   else {
@@ -96,7 +106,10 @@ export async function start(desk, stop, signal) {
   camera.up.set(0,0,1);
   const expression = new Vec3(0,1,-1);
   const night = {value:0};
-  const program = new Program(gl,{vertex,fragment,cullFace:null,uniforms:{expression:{value:expression},night}});
+  const picture = Object.assign(document.createElement('canvas'),{width:512,height:384});
+  const texture = new Texture(gl,{image:picture,generateMipmaps:false,minFilter:gl.LINEAR});
+  const screen = new Vec3();
+  const program = new Program(gl,{vertex,fragment,cullFace:null,uniforms:{expression:{value:expression},night,screen:{value:screen},tScreen:{value:texture}}});
   if (!gl.getProgramParameter(program.program, gl.LINK_STATUS)) throw new Error('Shader unavailable');
   const mesh = new Mesh(gl,{geometry:data,program,frustumCulled:false});
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -149,6 +162,23 @@ export async function start(desk, stop, signal) {
     }
     step(t0);
   }
+  // Change the picture through a burst of static, then draw it in. It rests once drawn.
+  let project=0, screenFrame=0;
+  function display(index) {
+    cancelAnimationFrame(screenFrame);
+    const on=index>=0, t0=performance.now();
+    if (on) project=index;
+    function step(t) {
+      const age=reduced.matches ? 2000 : Math.max(0,t-t0);
+      screen.y=age<220 ? .7*(1-age/220) : 0;
+      screen.z=age%97;
+      if (age>=90) screen.x=on ? 1 : 0;
+      if (on) { const u=Math.min(1,Math.max(0,(age-120)/750)); paint(picture,project,1-Math.pow(1-u,3)); texture.needsUpdate=true; }
+      render();
+      if (age<900) screenFrame=requestAnimationFrame(step);
+    }
+    step(t0);
+  }
   function resize() {
     renderer.setSize(desk.clientWidth,desk.clientHeight);
     render();
@@ -174,7 +204,7 @@ export async function start(desk, stop, signal) {
     return link;
   }
   const stops = [
-    ['.crt','I built Margin IQ to price partner quotes. By my estimate, 12 minutes became 2.','Open work',{yaw:.12,pitch:.2,zoom:1.9,x:0,y:-.9,z:1.95}],
+    ['.crt','','',{yaw:.12,pitch:.2,zoom:1.85,x:0,y:-.9,z:2.15}],
     ['.keys','I joined Newfold Digital in 2025 to look after key accounts.','Open experience',{yaw:-.2,pitch:.72,zoom:2,x:-.1,y:-2.4,z:.25}],
     ['.plant','I’m based in Mumbai, with a computer science degree.','Open about',{yaw:-.3,pitch:.3,zoom:2.3,x:-2.5,y:-.5,z:1.15}],
     ['.radio','Tune in and say hello.','Open contact',{yaw:.5,pitch:.28,zoom:2.4,x:2.95,y:-.35,z:.95}]
@@ -183,22 +213,51 @@ export async function start(desk, stop, signal) {
   guide.className='guide';
   guide.setAttribute('role','group');
   guide.setAttribute('aria-label','Desk tour');
-  const words=document.createElement('p'), next=document.createElement('button'), open=document.createElement('button');
+  const words=document.createElement('p'), next=document.createElement('button'), open=document.createElement('button'), swap=document.createElement('button');
   words.setAttribute('aria-live','polite');
   open.className='open-stop';
-  guide.append(words,next,open);
+  swap.textContent='Next project';
+  guide.append(words,swap,next,open);
   let tour=-1;
   function setTour(i, move=true) {
+    const showing=tour===0;
     tour=i;
     const stop=stops[i];
+    swap.hidden=i!==0;
     words.hidden=open.hidden=!stop;
     words.textContent=stop ? stop.text : '';
     next.textContent=!stop ? 'Take the tour' : i<stops.length-1 ? 'Next stop' : 'End tour';
     if (stop) open.textContent=stop.action;
-    if (move) fly(stop ? stop.shot : home);
+    if (i===0) { describe(); display(project); }
+    else if (showing) display(-1);
+    if (!move) return;
+    // On a narrow desk, lower the computer so the captions clear its screen.
+    const narrow=i===0 && desk.clientWidth<520;
+    fly(!stop ? home : narrow ? {...stop.shot,zoom:1.72,z:2.72} : stop.shot);
   }
+  function describe() {
+    words.textContent=projects[project].text;
+    open.textContent='Open project';
+  }
+  function change() { display((project+1)%projects.length); describe(); }
+  swap.addEventListener('click',change,{signal});
+  // Keep the computer on whichever project was read last.
+  const modal=document.querySelector('dialog');
+  function recall() {
+    const name=modal.querySelector('h2')?.textContent, i=projects.findIndex(p=>p.name===name);
+    if (i<0 || i===project) return;
+    project=i;
+    if (tour===0) { display(i); describe(); }
+  }
+  recall();
   next.addEventListener('click',()=>setTour(tour+1<stops.length ? tour+1 : -1),{signal});
-  open.addEventListener('click',()=>{ const {link}=stops[tour]; setTour(-1,false); fly(home); link.click(); },{signal});
+  open.addEventListener('click',()=>{
+    if (tour===0) {
+      modal.addEventListener('close',()=>{ recall(); if (open.isConnected) open.focus({preventScroll:true}); },{once:true,signal});
+      document.querySelector('h3 a[href="'+projects[project].id+'"]').click();
+      return;
+    }
+    const {link}=stops[tour]; setTour(-1,false); fly(home); link.click(); },{signal});
   setTour(-1,false);
   const lights=()=>{ night.value=document.documentElement.classList.contains('night')?1:0; };
   const themes=new MutationObserver(()=>{lights();render()});
@@ -219,7 +278,7 @@ export async function start(desk, stop, signal) {
   on(canvas,'pointermove',e=>{
     if (!drag && e.pointerType==='mouse') {
       const link=pick(e);
-      const label=link ? 'Open '+link.textContent : hint;
+      const label=!link ? hint : link!==stops[0].link ? 'Open '+link.textContent : tour===0 ? 'Show next project' : 'Show projects';
       if (status.textContent!==label) status.textContent=label;
       canvas.style.cursor=link?'pointer':'grab';
       return;
@@ -237,6 +296,8 @@ export async function start(desk, stop, signal) {
   on(canvas,'pointerup',e=>{
     if(drag?.id!==e.pointerId || drag.moved) return;
     const link=pick(e), stop=stops.find(s=>s.link===link);
+    // The computer shows projects. Tapping it again changes the picture.
+    if (stop===stops[0]) { if (tour===0) change(); else setTour(0); return; }
     if (stop) fly(stop.shot,520,()=>{link.click();fly(home,700);setTour(-1,false)});
   });
   on(canvas,'pointerleave',()=>{status.textContent=hint});
@@ -264,6 +325,7 @@ export async function start(desk, stop, signal) {
     themes.disconnect();
     guide.remove();
     cancelAnimationFrame(meterFrame);
+    cancelAnimationFrame(screenFrame);
     cancelAnimationFrame(frame);
     canvas.remove();
     data.remove();

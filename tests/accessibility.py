@@ -30,7 +30,7 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
         page.locator('.start-desk').click()
         page.locator('canvas').wait_for(state='visible',timeout=10000)
         check(page,'desk controls')
-        page.locator('.guide button').first.click()
+        page.locator('.guide button').nth(1).click()
         check(page,'desk tour')
         page.locator('.finish').click()
         page.locator('#switch-view').click()
