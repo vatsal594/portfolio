@@ -4,6 +4,8 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 
 [Live site](https://vatsal594.github.io/portfolio/) · [Source history](https://github.com/vatsal594/portfolio/commits/main) · [Published builds](https://github.com/vatsal594/portfolio/commits/gh-pages)
 
+**Latest update** · [Source 39671a0](https://github.com/vatsal594/portfolio/commit/39671a0) shipped in [Pages deployment deb4764](https://github.com/vatsal594/portfolio/actions/runs/53148062436). All 17 public files matched the build. Next, check the experience on physical phones and add an approved photo when available.
+
 ## Phase 1 · Polish the experience
 
 - [x] Give the 3D computer expressions that react to rotating and resetting the desk.
@@ -21,8 +23,9 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 
 ## Phase 3 · Production readiness
 
-- [ ] Run Lighthouse on the public phone and desktop layouts. Record findings and repeat after changes.
-- [ ] Check metadata, social cards and crawlability. Verify Google indexing separately with the owner.
+- [x] Run Lighthouse on the public phone and desktop layouts. Record findings and repeat after changes.
+- [x] Confirm the HTTPS URL, canonical tag, share image, [sitemap](https://vatsal594.github.io/portfolio/sitemap.xml) and public access. No host-level robots exclusion was found.
+- [ ] Verify indexing in Google Search Console using the portfolio URL prefix.
 - [ ] Choose privacy-friendly visitor metrics and document what is collected before enabling analytics.
 - [ ] Connect a domain after the owner chooses one and confirms access.
 - [ ] Automate deployment for tested changes to main. The current deployment command is manual.
@@ -53,6 +56,14 @@ Lighthouse 13.9.1 measured the public GitHub Pages URL with the mobile and deskt
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Before · fb10947 | Mobile | 96 | 100 | 100 | 100 | 1.5 s | 210 ms |
 | Before · fb10947 | Desktop | 100 | 100 | 100 | 100 | 0.5 s | 20 ms |
+| After · deb4764 | Mobile 1 | 91 | 100 | 100 | 100 | 1.5 s | 370 ms |
+| After · deb4764 | Mobile 2 | 99 | 100 | 100 | 100 | 1.5 s | 130 ms |
+| After · deb4764 | Mobile 3 | 93 | 100 | 100 | 100 | 1.4 s | 320 ms |
+| After · deb4764 | Desktop | 100 | 100 | 100 | 100 | 0.4 s | 0 ms |
+
+Mobile performance had a median score of 93 across three runs, with the largest contentful paint between 1.4 and 1.5 seconds. The single baseline run scored 96. Repeat the measurements under comparable conditions before drawing a trend. Desktop transfer fell from 209 KiB to 121 KiB in the Lighthouse preset. Mobile transfer went from 119 KiB to 121 KiB.
+
+Live Chromium checks at 320, 390 and 1350 CSS pixels passed for the 3D controls, radio, 40% margin example, partner quote and résumé download. Local axe checks found no violations in the nine states tested. Real-device checks remain open.
 
 The audit flagged oversized desk artwork. The page now chooses the 800 px render on standard-density screens up to 1420 CSS pixels wide. That saves 92,246 bytes on a 1× 1350 px screen. Mobile and desktop checks at 390 and 1440 px measured 163,330 and 255,576 bytes before compression. Opening the viewer adds 211,052 bytes. The radio requires no audio download.
 
