@@ -1,8 +1,8 @@
-# Vatsal Savani portfolio draft
+# Vatsal Savani portfolio
 
 Run `npm start` in this folder, then visit http://127.0.0.1:4173/ in your browser. Python 3 runs the server. You can also run `python3 -m http.server 4173 --directory site --bind 127.0.0.1` directly.
 
-The complete static site lives in `site/`. It needs no installation, compilation or remote services. Change wording and destinations in `site/index.html`. The project links use each article’s ID. Project descriptions remain available when JavaScript is disabled. The illustrations in the project cards use sample data.
+The complete static site lives in `site/`. It needs no installation, compilation or remote services. Change wording and destinations in `site/index.html`. The project links use each article’s ID. Project descriptions remain available when JavaScript is disabled. The project art uses sample data. The full-size Margin IQ image is a screenshot of the app running locally with synthetic values.
 
 LinkedIn is the main contact route. Before publishing, confirm role wording, the LinkedIn destination and employer approval for the work summaries. Serve only the contents of `site/`, including the font licenses.
 
@@ -14,4 +14,12 @@ Run `python3 tests/portfolio.py` with Python Playwright and Chromium installed. 
 
 To regenerate the artwork, use `WIDTH=1500 SAMPLES=22 blender -b --python art/studio.py` in the root and then `sh art/optimize.sh studio.png` with ImageMagick. Only the two WebP files are used by the web page. If the camera moves, realign the SVG face and navigation targets.
 
-The fonts come from Google Fonts’ Manrope and Space Grotesk families, licensed under the SIL Open Font License. The local Space Grotesk subset includes the greeting and a few additional letters. To extend it, use FontTools with the updated text, for example `pyftsubset art/font-sources/SpaceGrotesk.ttf --text="Hey, I’m" --flavor=woff --output-file=site/fonts/SpaceGrotesk.woff`.
+Plus Jakarta Sans and Caveat are local Google Fonts subsets under the SIL Open Font License. Manrope is embedded in the résumé. Font sources and their licenses are under `art/font-sources/` and `site/fonts/`. The Caveat subset covers the handwritten greeting and the desk annotation. Extend it when changing those strings.
+
+Run `python3 art/share.py` to regenerate the social image from the current website. Run `python3 tests/accessibility.py /path/to/axe.min.js` for the optional automated WCAG checks with axe-core 4.14.1. Both use Playwright with Chromium.
+
+## Static hosting
+
+Use Node 20 or newer for `npm run build`. Set `SITE_URL` to the final HTTPS website address including any path prefix. The build writes canonical and social URLs, a sitemap and a robots file for that address. It also accepts Vercel’s production URL for projects without a custom domain. Without an address the site uses the share image in the public GitHub repository and omits the canonical URL.
+
+Serve only `dist/` after the build. No analytics or tracking scripts are enabled. After deployment, verify the final URL and résumé download, and check the link preview on the destination platform.

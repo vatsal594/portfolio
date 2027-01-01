@@ -7,8 +7,8 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 | 1. Positioning | Complete | Check résumé, brief and examples. Explain the link between partner relationships and building software. |
 | 2. Visual design | Complete | Apply ideas from the reference collection. Review the result on small and large screens, including dark mode. |
 | 3. Work samples | Complete | Make pricing tangible, show what Vatsal personally did and protect confidential material. |
-| 4. Quality | In progress | Test touch, keyboard, motion preferences, failures, performance, résumé, search metadata and social card. |
-| 5. Delivery | Queued | Verify the preview and source archive, prepare a clean deployment and document publication status. |
+| 4. Quality | Complete | Test touch, keyboard, motion preferences, failures, performance, résumé, search metadata and social card. |
+| 5. Delivery | In progress | Verify the preview and source archive, prepare a clean deployment and document publication status. |
 
 ## Release decisions
 
@@ -23,3 +23,10 @@ Applied the direct navigation and illustrated studio ideas from the 17 reference
 ## Project review
 
 Built the public [Margin IQ source](https://github.com/vatsal594/Margin-IQ/tree/8e68d532cfc408f84c321270546fa64c50f059c5) locally and entered synthetic prices in an empty profile. The case study loads the screenshot only when opened. The interactive sample compares the pricing view to the partner quote. The campaign artwork and chart are illustrations because no approved internal screenshots were supplied.
+
+## Verification
+
+- Chromium checked layouts from 320 to 1920 CSS pixels. Automated tests cover the price limits, keyboard interaction, touch input, Back and Escape, direct links, dark mode, reduced motion and fallbacks without JavaScript or the studio image.
+- Measured page resources including HTML totaled 149,520 bytes at 390 px and 241,766 bytes at 1440 px. The test includes regression limits of 165 KB and 260 KB. The résumé and product screenshot load separately.
+- The axe-core 4.14.1 checks found no violations across the phone, partner quote, three project dialogs, dark mode and list views. A physical device and assistive technology review would complement these automated tests.
+- Verified the 1200 × 630 share artwork and a build with a test HTTPS origin. A real social network preview depends on a public website URL.

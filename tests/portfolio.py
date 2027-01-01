@@ -1,4 +1,5 @@
 """Smoke tests. Run with Python Playwright and Chromium. No web connection needed."""
+import json
 import os
 import shutil
 from functools import partial
@@ -53,7 +54,12 @@ with sync_playwright() as pw:
         check(page)
         assert page.evaluate("document.getAnimations().length===0")
         assert page.evaluate("document.querySelector('img').naturalWidth > 0")
-        print(w, 'bytes including HTML',page.evaluate('performance.getEntriesByType("resource").concat(performance.getEntriesByType("navigation")).reduce((sum,e)=>sum+e.encodedBodySize,0)'))
+        size = page.evaluate('performance.getEntriesByType("resource").concat(performance.getEntriesByType("navigation")).reduce((sum,e)=>sum+e.encodedBodySize,0)')
+        print(w, 'bytes including HTML', size)
+        assert size < (165000 if mobile else 260000)
+        assert page.evaluate('performance.getEntriesByType("resource").every(e => e.name.startsWith(location.origin))')
+        assert json.loads(page.locator('script[type="application/ld+json"]').text_content())['name'] == 'Vatsal Savani'
+        assert page.locator('[property="og:image"]').get_attribute('content').endswith('/images/share.jpg')
         assert not page.evaluate("performance.getEntriesByType('resource').some(e=>e.name.endsWith('margin-iq.webp'))")
         capture(page, w)
         price = page.locator('.live input')

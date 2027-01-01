@@ -1,9 +1,14 @@
 const root = document.documentElement;
 const theme = document.querySelector('.theme');
 theme.setAttribute('aria-pressed', root.classList.contains('night'));
+function setChromeColor() {
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--sky').trim();
+}
+setChromeColor();
 theme.onclick = () => {
   const dark = root.classList.toggle('night');
   theme.setAttribute('aria-pressed', dark);
+  setChromeColor();
   try { localStorage.setItem('studio-night', dark ? '1' : '0'); } catch {}
 };
 
