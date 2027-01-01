@@ -1,36 +1,40 @@
 // Domain keycaps: a few float around the hero, and a neat keyboard of them floats below it.
-import { Color, InstancedBufferAttribute, InstancedMesh, MeshStandardMaterial, Object3D, PlaneGeometry } from 'three';
+import { BufferGeometry, Color, Float32BufferAttribute, Group, InstancedBufferAttribute, InstancedMesh, MeshDepthMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { calm, CREAM, floor, INK, label, LILAC, MINT, ORANGE, rounded, stage, VIOLET, WHITE, YELLOW } from './kit.js';
+import { grainy, weathered } from './finish.js';
+import { block, calm, clamp, CREAM, floor, INK, label, LILAC, MINT, ORANGE, rounded, stage, toy, VIOLET, WHITE, YELLOW } from './kit.js';
 
 const TALL = .56, CELL = 256, COLUMNS = 6;
 const LIGHT = new Set([CREAM, WHITE, MINT, LILAC, YELLOW, ORANGE]);
 
-function caps(view, names, colors) {
-  const shape = rounded(1, TALL, 1, .13), at = shape.attributes.position;
+// With widths, the keys are keyboard keys: wide ones grow in the middle, so corners and letters keep their shape.
+function caps(view, names, colors, widths) {
+  const shape = widths ? rounded(1, TALL, 1, .1, 3) : rounded(1, TALL, 1, .13), taper = widths ? .17 : .2, ratio = widths ? 1.7 : 1, fine = widths ? .75 : 1, at = shape.attributes.position;
   for (let i = 0; i < at.count; i++) {
-    const k = 1 - .2 * (at.getY(i) / TALL + .5);
+    const k = 1 - taper * (at.getY(i) / TALL + .5);
     at.setX(i, at.getX(i) * k);
     at.setZ(i, at.getZ(i) * k);
   }
   const rows = Math.ceil(names.length / COLUMNS);
-  const sheet = label(COLUMNS * CELL, rows * CELL, pen => names.forEach((name, i) => {
-    const x = (i % COLUMNS + .5) * CELL, y = (Math.floor(i / COLUMNS) + .5) * CELL;
+  const sheet = label(Math.round(COLUMNS * CELL * ratio * fine), rows * CELL * fine, pen => names.forEach((name, i) => {
+    pen.setTransform(fine, 0, 0, fine, 0, 0);
+    const x = (i % COLUMNS + .5) * CELL * ratio, y = (Math.floor(i / COLUMNS) + .5) * CELL;
     pen.fillStyle = LIGHT.has(colors[i]) ? INK : WHITE;
     if (name === ':)') {
       for (const [a, b, w, h] of [[-62, -52, 26, 48], [36, -52, 26, 48], [-78, 14, 24, 24], [54, 14, 24, 24], [-54, 38, 108, 24]]) pen.fillRect(x + a, y + b, w, h);
       return;
     }
-    pen.font = '800 ' + Math.min(104, 400 / name.length) + 'px PlusJakartaSans, Arial';
+    pen.font = '800 ' + (widths ? Math.min(90, 412 * (widths[i] > 1.3 ? 2 : widths[i] ** .6) / name.length) : Math.min(104, 400 / name.length)) + 'px PlusJakartaSans, Arial';
     pen.textAlign = 'center';
     pen.textBaseline = 'middle';
-    pen.fillText(name, x, y + 4, CELL * .86);
+    pen.fillText(name, x, y + 4, CELL * (widths ? Math.min(1.6, widths[i] * .96) : .86));
   }));
   sheet.paint();
-  const body = new InstancedMesh(shape, new MeshStandardMaterial({roughness:.38}), names.length);
+  const body = new InstancedMesh(shape, new MeshStandardMaterial({roughness:widths ? .46 : .38}), names.length);
+  if (widths) widen(body, widths);
   // The name is on both flat sides, so a key can flip and still be read.
-  const face = mergeGeometries([new PlaneGeometry(.74, .74).rotateX(-Math.PI / 2).translate(0, TALL / 2 + .004, 0),
-    new PlaneGeometry(.84, .84).rotateX(Math.PI / 2).translate(0, -TALL / 2 - .004, 0)]);
+  const face = mergeGeometries([new PlaneGeometry(.74 * ratio, .74).rotateX(-Math.PI / 2).translate(0, TALL / 2 + .004, 0),
+    new PlaneGeometry(.84 * ratio, .84).rotateX(Math.PI / 2).translate(0, -TALL / 2 - .004, 0)]);
   face.setAttribute('cell', new InstancedBufferAttribute(new Float32Array(names.flatMap((_, i) =>
     [i % COLUMNS / COLUMNS, 1 - (Math.floor(i / COLUMNS) + 1) / rows])), 2));
   const ink = new MeshStandardMaterial({map:sheet.map, transparent:true, roughness:1, envMapIntensity:.35, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2});
@@ -39,14 +43,33 @@ function caps(view, names, colors) {
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv = uv * vec2(' + (1 / COLUMNS).toFixed(6) + ',' + (1 / rows).toFixed(6) + ') + cell;');
   };
   // Scenes share compiled shaders, so each sheet layout needs its own.
-  ink.customProgramCacheKey = () => 'keys-' + rows;
+  ink.customProgramCacheKey = () => 'keys-' + rows + (widths ? 'w' : '');
   const text = new InstancedMesh(face, ink, names.length);
   names.forEach((_, i) => body.setColorAt(i, new Color(colors[i])));
   body.castShadow = body.receiveShadow = true;
   body.frustumCulled = text.frustumCulled = false;
-  view.scene.add(body, text);
+  (view.deck || view.scene).add(body, text);
   return {body, text, place(i, matrix) { body.setMatrixAt(i, matrix); text.setMatrixAt(i, matrix); },
     done() { body.instanceMatrix.needsUpdate = text.instanceMatrix.needsUpdate = true; }};
+}
+
+// Push the two halves of each cap apart, in the picture and in its shadow, and dish the top a little.
+const SNUG = .94;
+function widen(body, widths) {
+  const grow = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float more; varying vec3 spot;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nspot = vec3(position.x, normal.y, more); transformed.x += sign(position.x) * more;');
+  };
+  body.geometry.setAttribute('more', new InstancedBufferAttribute(Float32Array.from(widths, w => (w - 1) / SNUG / 2), 1));
+  body.material.onBeforeCompile = s => {
+    grow(s);
+    s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      if (normal.y > .5) objectNormal.x -= sign(position.x) * .17 * smoothstep(.2, .4, abs(position.x));`);
+  };
+  body.material.customProgramCacheKey = () => 'keycap';
+  body.customDepthMaterial = new MeshDepthMaterial();
+  body.customDepthMaterial.onBeforeCompile = grow;
+  body.customDepthMaterial.customProgramCacheKey = () => 'keycap-shade';
 }
 
 // Hero: fractions of the hero box, scale, tilt and distance from the page.
@@ -104,66 +127,97 @@ export function floaters(host) {
   return view;
 }
 
-// Staggered like a real keyboard. Every key has a home it always floats back to.
-const WIDE = [['.com', '.net', '.org', '.in', '.ai', '.io', '.dev', '.app', '.shop'], ['.store', '.online', '.xyz', ':)', '.tech', '.site', '.me', '.cloud']];
-const SLIM = [['.com', '.in', '.net', '.org'], ['.ai', ':)', '.io'], ['.dev', '.shop', '.app', '.me']];
-const TINT = {'.com':CREAM, '.net':VIOLET, '.org':INK, '.in':YELLOW, '.ai':MINT, '.io':WHITE, '.dev':LILAC, '.app':INK, '.shop':CREAM, '.store':LILAC, '.online':WHITE,
-  '.xyz':INK, ':)':INK, '.tech':VIOLET, '.site':MINT, '.me':CREAM, '.cloud':VIOLET};
+// A real keyboard: each row is as wide as the others, and wider keys at the ends stagger it. [name, color, width]
+const WIDE = [
+  [['.in', YELLOW], ['.net'], ['.org'], ['.ai', MINT], ['.io'], ['.dev'], ['.app'], ['.co', LILAC], ['.xyz'], ['.me'], ['.store', VIOLET, 2]],
+  [['.online', VIOLET, 1.5], ['.shop'], ['.tech'], ['.site', LILAC], ['.info'], ['.biz'], ['.blog', MINT], ['.pro'], ['.live'], ['.club'], ['.cloud', VIOLET, 1.5]],
+  [['.website', VIOLET, 1.75], ['.art'], ['.fun', MINT], ['.host'], ['.news'], ['.link', YELLOW], ['.tv'], ['.so'], ['.wiki'], ['.com', ORANGE, 2.25]],
+  [['.uk', VIOLET, 1.25], ['.us', VIOLET, 1.25], ['.agency', VIOLET, 1.25], ['.space', CREAM, 4.5], [':)', YELLOW, 1.25], ['.gg', VIOLET, 1.25], ['.co.in', VIOLET, 1.25]]
+];
+const SLIM = [
+  [['.in', YELLOW], ['.net'], ['.org'], ['.ai', MINT], ['.io']],
+  [['.shop', VIOLET, 1.5], ['.dev'], ['.app', LILAC], ['.store', VIOLET, 1.5]],
+  [['.online', VIOLET, 1.5], ['.xyz'], ['.me', MINT], ['.com', ORANGE, 1.5]],
+  [[':)', YELLOW, 1.25], ['.space', CREAM, 2.5], ['.co', VIOLET, 1.25]]
+];
+
+// The case: one outline swept around the keys, from the bottom edge over the rim and down into the well.
+function tray(w, d, posts) {
+  const line = [[.2, -.34], [.3, -.26], [.33, -.1], [.33, .2], [.3, .27], [.24, .3], [.14, .3], [.09, .28], [.07, .24], [.07, 0]], at = [], index = [], turns = 40, n = line.length;
+  for (let i = 0; i < turns; i++) {
+    const corner = Math.floor(i / 10), a = (corner + i % 10 / 9) * Math.PI / 2, x = Math.cos(a), z = Math.sin(a);
+    const cx = (corner % 3 ? -1 : 1) * (w / 2 - .12), cz = (corner < 2 ? 1 : -1) * (d / 2 - .12);
+    line.forEach(([out, y], j) => {
+      at.push(cx + x * (out + .12), y, cz + z * (out + .12));
+      if (j < n - 1) { const p = i * n + j, q = (i + 1) % turns * n + j; index.push(p, p + 1, q, q, p + 1, q + 1); }
+    });
+  }
+  const rim = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(at, 3));
+  rim.setIndex(index);
+  rim.computeVertexNormals();
+  const mesh = toy([[rim, CREAM], [block(w + .3, .1, d + .3), '#453b63', [0, -.05, 0]],
+    ...posts.map(([x, z]) => [rounded(.34, .2, .34, .05, 1), LILAC, [x, .08, z]])], weathered(grainy(), {wear:.1, scale:.5, bump:.004, ground:-99, roughness:.5}));
+  mesh.material.envMapIntensity = .6;
+  return mesh;
+}
 
 export function board(host) {
-  const rows = innerWidth < 700 ? SLIM : WIDE, names = rows.flat();
-  const view = stage(host, {fov:20, shadow:11}), {canvas} = view, unit = 100;
-  const set = caps(view, names, names.map(n => n === ':)' && rows === WIDE ? VIOLET : TINT[n]));
-  set.body.material.envMapIntensity = .55;
-  const back = floor(.24, 60);
-  back.rotation.x = 0;
-  back.position.z = -.95;
-  view.scene.add(back);
-  view.sun.position.set(-3, 6, 14);
-  const keys = rows.flatMap((row, r) => row.map((_, c) => ({r, c, of:row.length, x:0, y:0, z:0, vx:0, vy:0, vz:0, a:0, b:0, va:0, vb:0, hx:0, hy:0})));
-  const mouse = {x:-9999, y:-9999}, roll = () => Math.random() - .5, words = host.parentNode.querySelector('.blurb');
-  let size = 1, held = null, clock = 0, began;
+  const rows = innerWidth < 700 ? SLIM : WIDE, list = rows.flat(), across = rows[0].reduce((sum, [, , w = 1]) => sum + w, 0), unit = 100, TILT = .34, REST = .36;
+  const view = stage(host, {fov:20, shadow:9}), {canvas} = view, deck = view.deck = new Group();
+  const set = caps(view, list.map(k => k[0]), list.map(k => k[1] || WHITE), list.map(k => k[2] || 1));
+  set.body.material.envMapIntensity = .5;
+  // Places are in key widths on the board: x to the right, y up from the board, z towards the spacebar.
+  const keys = rows.flatMap((row, r) => {
+    let left = -across / 2;
+    return row.map(([, , w = 1]) => ({hx:(left += w) - w / 2, hz:r - (rows.length - 1) / 2, w, x:0, y:0, z:0, vx:0, vy:0, vz:0, a:0, b:0, va:0, vb:0}));
+  });
+  deck.add(tray(across, rows.length, keys.map(k => [k.hx, k.hz])));
+  const back = floor(.3, 60);
+  back.position.y = -.95;
+  deck.add(back);
+  view.scene.add(deck);
+  view.sun.position.set(-4, 8, 13);
+  const mouse = {x:-99, z:-99}, words = host.parentNode.querySelector('.blurb'), from = new Vector3(), ray = new Vector3(), dummy = new Object3D();
+  let held = null, began, shaken = -9, side = 1, asked = false, travel = 0;
   view.fit = () => {
     view.camera.position.z = view.height / unit / 2 / Math.tan(Math.PI / 18);
-    // Keep the rows in the free space below the words.
-    const most = rows[0].length, free = view.height - words.offsetHeight, pitch = Math.min(view.width * .93 / most, (free + 24) / rows.length);
-    size = pitch * .8 / unit;
-    for (const k of keys) {
-      k.hx = view.width / 2 + (k.c - (k.of - 1) / 2) * pitch;
-      k.hy = words.offsetHeight + free / 2 - 14 + (k.r - (rows.length - 1) / 2) * pitch;
-    }
+    // Keep the case in the free space below the words.
+    const top = words.offsetHeight, free = view.height - top, pitch = Math.min(view.width * .93 / (across + .9), free / (rows.length + .9), 124);
+    deck.scale.setScalar(pitch / unit);
+    deck.position.y = (view.height / 2 - top - free / 2 + (view.width < 700 ? 12 : 26)) / unit;
+    deck.rotation.x = Math.PI / 2 - TILT;
   };
-  const near = (x, y) => keys.find(k => Math.hypot(k.hx + k.x - x, k.hy + k.y - y) < size * unit * .56);
-  const dummy = new Object3D();
   view.frame = (dt, now) => {
-    clock = calm.matches ? 0 : now;
     began ??= now;
+    if (asked) { shaken = now; asked = false; side = -side; }
     let calmed = true;
+    const spring = Math.exp(-dt * 9), turn = Math.exp(-dt * 7.5);
     keys.forEach((k, i) => {
-      const x = k.hx + k.x, y = k.hy + k.y, arrive = calm.matches ? 1 : 1 - Math.exp(-Math.max(0, now - began - i * .045) * 6);
+      const age = calm.matches ? 9 : Math.max(0, now - began - i * .016), arrive = 1 - Math.exp(-age * 5);
+      // A shake is a slow swell that rolls from one end to the other: each key lifts, sways and sinks back.
+      const t = (now - shaken - (side * k.hx + across / 2) / across * .6) / 1.45, swell = t > 0 && t < 1 ? Math.sin(t * Math.PI) ** 2 : 0, sway = Math.sin(t * 7 + k.hz * .9);
+      let tx = swell * sway * .2, ty = swell * (.8 + .2 * Math.sin(i * 2.4)), tz = swell * Math.cos(t * 6 + i) * .14;
       if (k === held) {
-        k.vx = (mouse.x - k.hx - k.x) * 16; k.vy = (mouse.y - k.hy - k.y) * 16;
-        k.vz += (1.1 - k.z) * 90 * dt;
+        k.vx = clamp((mouse.x - k.hx - k.x) * 11, -14, 14); k.vz = clamp((mouse.z - k.hz - k.z) * 11, -14, 14);
+        ty = .9;
       } else {
-        const dx = x - mouse.x, dy = y - mouse.y, d = Math.hypot(dx, dy) || 1, reach = size * unit * 1.5;
-        const push = !held && d < reach ? (1 - d / reach) ** 2 * 2600 : 0;
-        k.vx += (dx / d * push - k.x * 46) * dt;
-        k.vy += (dy / d * push - k.y * 46) * dt;
-        k.vz -= k.z * 46 * dt;
+        const dx = k.hx + k.x - mouse.x, dz = k.hz + k.z - mouse.z, gap = Math.hypot(Math.max(0, Math.abs(dx) - (k.w - 1) / 2), dz), push = held || gap > 1.5 ? 0 : (1 - gap / 1.5) ** 2;
+        // The pointer presses keys down and nudges them aside.
+        ty -= push * .2; tx += clamp(dx, -1, 1) * push * .14; tz += clamp(dz, -1, 1) * push * .14;
+        k.vx += (tx - k.x) * 42 * dt; k.vz += (tz - k.z) * 42 * dt;
       }
-      // A spring without collisions: cheap, and everything always ends up back in line.
-      const drag = Math.exp(-dt * 5.2);
-      k.vx *= drag; k.vy *= drag; k.vz *= Math.exp(-dt * 7);
+      // Springs without collisions: cheap, and everything always ends up back in line.
+      ty += Math.abs(Math.sin(k.a / 2)) * .8;
+      k.vy += (ty - k.y) * 60 * dt;
+      k.vx *= spring; k.vy *= spring; k.vz *= spring;
       k.x += k.vx * dt; k.y += k.vy * dt; k.z += k.vz * dt;
-      k.va = (k.va - k.a * 40 * dt) * drag; k.vb = (k.vb - k.b * 40 * dt) * drag;
+      k.va = (k.va + (swell * sway * .3 - k.a) * 26 * dt) * turn; k.vb = (k.vb + (swell * Math.cos(t * 6 + i) * .2 / k.w - k.b) * 26 * dt) * turn;
       k.a += k.va * dt; k.b += k.vb * dt;
-      if (Math.hypot(k.x, k.y) > 30 || Math.hypot(k.vx, k.vy) > 60) calmed = false;
-      const wave = Math.sin(clock * 1.15 - k.c * .55 + k.r * .8), lean = .0011;
-      dummy.position.set((k.hx + k.x - view.width / 2) / unit, (view.height / 2 - k.hy - k.y) / unit + wave * .045 - (1 - arrive) * 5, k.z + wave * .07);
-      dummy.rotation.set(Math.PI / 2 - .2 + wave * .035 + k.a + k.vy * lean * .5, 0, 0);
-      dummy.rotateZ(-.1 + k.b - k.vx * lean * .5);
-      dummy.rotateY(k.vx * lean * .18);
-      dummy.scale.setScalar(size * 1.06);
+      if (swell > .02 || Math.hypot(k.x, k.z) > .12 || Math.abs(k.y) > .2 || Math.abs(k.a) > .08) calmed = false;
+      const wave = calm.matches ? 0 : Math.sin(now * 1.3 - k.hx * .5 + k.hz * .6);
+      dummy.position.set(k.hx + k.x, Math.max(REST - .14, REST + k.y + wave * .03) + (1 - arrive) * 1.6, k.hz + k.z);
+      dummy.rotation.set(k.a + clamp(k.vz * .05, -.35, .35), 0, k.b - clamp(k.vx * .05, -.35, .35));
+      dummy.scale.setScalar(Math.max(.001, SNUG * arrive));
       dummy.updateMatrix();
       set.place(i, dummy.matrix);
     });
@@ -171,39 +225,51 @@ export function board(host) {
     host.dataset.moving = !calmed;
     return true;
   };
-  const at = e => { const r = canvas.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; };
+  // Where the pointer meets the top of the keys.
+  const at = e => {
+    const r = canvas.getBoundingClientRect();
+    from.copy(view.camera.position);
+    ray.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, .5).unproject(view.camera);
+    deck.worldToLocal(from);
+    deck.worldToLocal(ray).sub(from);
+    const far = (REST + .26 - from.y) / ray.y, x = from.x + ray.x * far, z = from.z + ray.z * far;
+    travel += Math.hypot(x - mouse.x, z - mouse.z);
+    mouse.x = x; mouse.z = z;
+  };
+  const near = () => keys.find(k => Math.abs(k.hx + k.x - mouse.x) < k.w / 2 && Math.abs(k.hz + k.z - mouse.z) < .5);
+  const away = () => { mouse.x = mouse.z = -99; };
+  // A full turn that the spring unwinds, so the key rolls over once and lands the right way up.
+  const flip = k => { if (Math.abs(k.a) < 1) k.a -= Math.PI * 2; };
   canvas.onpointermove = e => {
-    if (e.pointerType !== 'mouse' || calm.matches) return;
+    if (!view.width || e.pointerType !== 'mouse' || calm.matches) return;
     at(e);
-    if (!held) canvas.style.cursor = near(mouse.x, mouse.y) ? 'grab' : '';
+    if (!held) canvas.style.cursor = near() ? 'grab' : '';
   };
   canvas.onpointerdown = e => {
-    if (calm.matches) return;
+    if (!view.width || calm.matches) return;
     at(e);
-    const k = near(mouse.x, mouse.y);
+    const k = near();
     if (e.pointerType === 'mouse') {
       if (!k) return;
       held = k;
+      travel = 0;
       canvas.setPointerCapture(e.pointerId);
       canvas.style.cursor = 'grabbing';
     } else {
       // A tap flips the key. Touch scrolling stays with the page.
-      mouse.x = mouse.y = -9999;
-      if (k) { k.vz = 9; k.va = 13; }
+      away();
+      if (k) flip(k);
     }
   };
   canvas.onpointerup = canvas.onpointercancel = () => {
-    if (held) { held.va = roll() * 14; held.vb = roll() * 10; }
+    if (held && travel < .1) flip(held);
     held = null;
     canvas.style.cursor = '';
   };
-  canvas.onpointerleave = () => { mouse.x = mouse.y = -9999; };
+  canvas.onpointerleave = away;
   view.shake = () => {
     if (calm.matches) return;
-    for (const k of keys) {
-      k.vx += roll() * 2600; k.vy += roll() * 1500 - 350; k.vz += 3 + Math.random() * 8;
-      k.va += roll() * 44; k.vb += roll() * 36;
-    }
+    asked = true;
     view.wake();
   };
   return view;
