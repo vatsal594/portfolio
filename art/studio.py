@@ -194,5 +194,9 @@ def proj(pt):
  p=world_to_camera_view(S,cam,Vector(pt))
  return [round(p.x*1000,2), round((1-p.y)*780,2)]
 print('COORDS', [proj(p) for p in [(0,-1.21,2.12),(1,-1.21,2.12),(0,-1.21,1.12),(3,-.6,.71),(-2.34,-.45,1.5)]])
-S.render.filepath=os.path.abspath(os.environ.get('OUT','studio')+'.png')
-b.ops.render.render(write_still=True)
+if os.environ.get('DESK_MESH'):
+ import runpy
+ runpy.run_path(os.path.abspath('art/export_desk.py'))
+else:
+ S.render.filepath=os.path.abspath(os.environ.get('OUT','studio')+'.png')
+ b.ops.render.render(write_still=True)

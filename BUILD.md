@@ -23,3 +23,11 @@ Run `python3 art/share.py` to regenerate the social image from the current websi
 Use Node 20 or newer for `npm run build`. Set `SITE_URL` to the final HTTPS website address including any path prefix. The build writes canonical and social URLs, a sitemap and a robots file for that address. It also accepts Vercel’s production URL for projects without a custom domain. Without an address the site uses the share image in the public GitHub repository and omits the canonical URL.
 
 Serve only `dist/` after the build. No analytics or tracking scripts are enabled. After deployment, verify the final URL and résumé download, and check the link preview on the destination platform.
+
+## Interactive desk
+
+The site ships a poster first. Choosing Explore in 3D requests the local viewer and a 151 KB compressed mesh. The original illustration and links remain the fallback if WebGL, gzip decompression or the model is unavailable. Use a horizontal drag, the arrow controls or the keyboard to rotate. Home resets the camera and Escape leaves the viewer. Clicking a prop opens its section.
+
+I compared [Three.js](https://github.com/mrdoob/three.js), [model-viewer](https://github.com/google/model-viewer), [OGL](https://github.com/oframe/ogl) and [Khronos sample models](https://github.com/KhronosGroup/glTF-Sample-Assets). OGL supports a custom CRT shader and picking the desk objects in one mesh. Keeping the Blender geometry means the interactive version matches the poster. No third-party models are included.
+
+The committed viewer uses OGL 1.0.11 (Unlicense) and esbuild. To edit it, run `npm ci`, change `art/desk.js`, then run `npm run desk`. To rebuild the model, run `DESK_MESH=1 blender -b --python-exit-code 1 --python art/studio.py` from the project root. Run `python3 tests/desk.py` with a WebGL-capable Chromium installation to check both the viewer and its fallback.

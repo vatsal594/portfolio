@@ -142,3 +142,86 @@ function displayTime() {
 }
 displayTime();
 setInterval(displayTime, 15000);
+
+const tools = scene.querySelector('.desk-tools');
+const start = tools.querySelector('.start-desk');
+const orbit = tools.querySelector('.orbit');
+const statusLine = tools.querySelector('[role=status]');
+tools.hidden = !(window.DecompressionStream && window.ResizeObserver && window.WebGLRenderingContext);
+let session;
+function closeDesk(failed=false) {
+  const controller = session;
+  session = null;
+  controller?.abort();
+  scene.classList.remove('exploring');
+  orbit.hidden = true;
+  start.hidden = false;
+  start.removeAttribute('aria-busy');
+  statusLine.textContent = failed ? '3D unavailable. The desk links still work.' : '';
+  start.focus({preventScroll:true});
+}
+tools.querySelector('.finish').onclick=()=>closeDesk();
+start.onclick=async()=>{
+  if(session) return;
+  const controller = session = new AbortController();
+  start.setAttribute('aria-busy','true');
+  statusLine.textContent = 'Loading desk…';
+  const timer = setTimeout(()=>closeDesk(true),12000);
+  try {
+    const viewer = await import('./orbit.js');
+    if (session!==controller) return;
+    await viewer.start(scene, closeDesk, controller.signal);
+    if (session!==controller) return;
+    scene.classList.add('exploring');
+    start.hidden=true;
+    orbit.hidden=false;
+    statusLine.textContent='Drag to rotate · Tap an object';
+    orbit.querySelector('button').focus({preventScroll:true});
+  } catch {
+    if (session===controller) closeDesk(true);
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+const menu = document.querySelector('.menu');
+const header = document.querySelector('header');
+function openMenu(open) {
+  header.classList.toggle('open',open);
+  menu.setAttribute('aria-expanded',open);
+  menu.querySelector('path').setAttribute('d', open ? 'M5 5l14 14M5 19 19 5' : 'M3 8h18M3 16h18');
+  if(open) header.querySelector('#sections a').focus({preventScroll:true});
+}
+menu.onclick = () => openMenu(!header.classList.contains('open'));
+document.addEventListener('click', e => {
+  if (header.classList.contains('open') && !menu.contains(e.target)) openMenu(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape' && header.classList.contains('open')) {
+    openMenu(false);
+    menu.focus();
+  }
+});
+document.addEventListener('focusin', e => {
+  if (!header.contains(e.target) && header.classList.contains('open')) openMenu(false);
+});
+
+const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+const gaze = scene.querySelector('.look');
+scene.addEventListener('pointermove', e => {
+  if (!motion.matches || e.pointerType!=='mouse' || session) return;
+  const rect = scene.getBoundingClientRect();
+  gaze.style.transform = 'translate('+((e.clientX-rect.left)/rect.width-.42)*25+'px,'+
+                        ((e.clientY-rect.top)/rect.height-.43)*16+'px)';
+});
+scene.addEventListener('pointerleave', ()=>gaze.style.transform='');
+if ('IntersectionObserver' in window && motion.matches) {
+  const observer = new IntersectionObserver(entries=>{
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      if (entry.boundingClientRect.top>0) entry.target.classList.add('arrive');
+    }
+  },{rootMargin:'0px 0px -4%'});
+  document.querySelectorAll('.lower,.section-head,.project').forEach(item=>observer.observe(item));
+}

@@ -1,0 +1,182 @@
+// On-demand viewer of the same Blender scene used for the hero image.
+import { Renderer, Camera, Geometry, Mesh, Program, Raycast, Vec3 } from 'ogl';
+
+const vertex = `
+attribute vec3 position, normal, color;
+uniform mat4 modelViewMatrix, projectionMatrix;
+varying vec3 world, N, rgb;
+void main(){
+  world = position / 2048.;
+  N = normal;
+  rgb = color;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(world,1.);
+}`;
+
+const fragment = `
+precision highp float;
+varying vec3 world, N, rgb;
+uniform vec3 cameraPosition;
+float spot(vec2 center, vec2 radius) {
+  vec2 p=(world.xy-center)/radius;
+  return exp(-dot(p,p));
+}
+void main(){
+  if(rgb.r==0.){
+    float shade = .43*spot(vec2(.04,.2),vec2(1.8,1.25))
+       +.26*spot(vec2(-.22,-2.47),vec2(1.65,.5))
+       +.25*spot(vec2(1.74,-2.17),vec2(.38,.46))
+       +.35*spot(vec2(2.93,-.26),vec2(.88,.48))
+       +.32*spot(vec2(-2.58,-.50),vec2(.64,.57));
+    gl_FragColor=vec4(.17,.09,.23,shade);
+    return;
+  }
+  vec3 n=normalize(N);
+  vec3 view=normalize(cameraPosition-world);
+  vec3 key=normalize(vec3(-.6,-.75,1.));
+  float diff=max(dot(n,key),0.);
+  float edge=pow(1.-max(dot(n,view),0.),3.);
+  float spec=pow(max(0.,dot(n,normalize(key+view))),26.);
+  vec3 c=rgb*(.76+.32*diff+.10*n.z)+vec3(.17*spec+.09*edge);
+  c *= .79+.21*smoothstep(0.,.34,world.z);
+  // Draw the pixel face on the CRT glass in model coordinates.
+  if(world.y < -1.196 && world.z>1.1 && abs(world.x)<1.26 && rgb.b<.15){
+    vec2 p=vec2(abs(world.x),world.z-2.12);
+    c=vec3(.13,.12,.16)+.10*edge+.04*diff;
+    bool eye=abs(p.x-.39)<.08 && abs(p.y-.22)<.15;
+    bool smile=(p.x<.36 && abs(p.y+.35)<.06)
+      || (abs(p.x-.42)<.065 && abs(p.y+.27)<.075)
+      || (abs(p.x-.53)<.06 && abs(p.y+.16)<.085);
+    c+=vec3(1.,.37,.05)*((eye||smile) ? .92 : .1*exp(-dot(p,p)*1.7));
+    c*=.96+.04*cos(145.*p.y);
+  }
+  gl_FragColor=vec4(c,1.);
+}`;
+
+async function geometry(gl, signal) {
+  const res = await fetch(new URL('desk.bin',import.meta.url), {signal});
+  if (!res.ok) throw new Error('Missing geometry');
+  const buffer = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const n = new DataView(buffer).getUint32(0,true);
+  return new Geometry(gl,{
+    position:{size:3,type:gl.SHORT,data:new Int16Array(buffer,4,n*3)},
+    normal:{size:3,type:gl.BYTE,normalized:true,data:new Int8Array(buffer,4+n*6,n*3)},
+    color:{size:3,type:gl.UNSIGNED_BYTE,normalized:true,data:new Uint8Array(buffer,4+n*9,n*3)},
+    index:{data:new Uint16Array(buffer,4+n*12)}
+  });
+}
+
+export async function start(desk, stop, signal) {
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden','true');
+  const renderer = new Renderer({canvas, alpha:true, antialias:true, dpr:Math.min(devicePixelRatio,2), powerPreference:'low-power'});
+  const gl = renderer.gl;
+  const data = await geometry(gl,signal);
+  const camera = new Camera(gl,{left:-4.4,right:4.4,bottom:-3.432,top:3.432});
+  camera.up.set(0,0,1);
+  const program = new Program(gl,{vertex,fragment,cullFace:null});
+  if (!gl.getProgramParameter(program.program, gl.LINK_STATUS)) throw new Error('Shader unavailable');
+  const mesh = new Mesh(gl,{geometry:data,program,frustumCulled:false});
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const origin = [.3,-.70,1.39];
+  let yaw=.406, pitch=.409, frame=0, drag;
+  const render=()=>{
+    const r=16*Math.cos(pitch);
+    camera.position.set(origin[0]+r*Math.sin(yaw),origin[1]-r*Math.cos(yaw),origin[2]+16*Math.sin(pitch));
+    camera.lookAt(origin);
+    renderer.render({scene:mesh,camera});
+  };
+  function turn(angle, tilt=pitch) {
+    cancelAnimationFrame(frame);
+    const from=yaw, up=pitch, t0=performance.now();
+    function step(t) {
+      const k=reduced.matches ? 1 : 1-Math.pow(1-Math.min(1,(t-t0)/380),3);
+      yaw=from+(angle-from)*k;
+      pitch=up+(tilt-up)*k;
+      render();
+      if (k<1) frame=requestAnimationFrame(step);
+    }
+    step(t0);
+  }
+  function resize() {
+    renderer.setSize(desk.clientWidth,desk.clientHeight);
+    render();
+  }
+  const observer = new ResizeObserver(resize);
+  // Pick the nearest prop, even when a different object is in front after rotating.
+  const targets = [
+    ['.crt', [-1.56,-1.19,0], [1.56,1.24,3.45]],
+    ['.plant', [-3.3,-1.2,0], [-1.76,.28,2.47]],
+    ['.radio', [2.1,-.8,0], [3.8,.16,1.42]],
+    ['.keys', [-1.75,-3.07,0], [1.31,-1.98,.4]],
+    ['.keys', [1.42,-2.55,0], [2.05,-1.8,.38]]
+  ].map(([selector,min,max])=>({link:desk.querySelector(selector),min:new Vec3(...min),max:new Vec3(...max)}));
+  const ray = new Raycast();
+  function pick(e) {
+    const rect=canvas.getBoundingClientRect();
+    ray.castMouse(camera,[(e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2]);
+    let closest=Infinity, link;
+    for (const target of targets) {
+      const distance=ray.intersectBox(target);
+      if(distance && distance<closest) { closest=distance;link=target.link; }
+    }
+    return link;
+  }
+  const status = desk.querySelector('[role=status]');
+  const hint = 'Drag to rotate · Tap an object';
+  const on = (el,event,fn)=>el.addEventListener(event,fn,{signal});
+  on(canvas,'webglcontextlost',()=>stop(true));
+  on(canvas,'pointerdown',e=>{
+    if (!e.isPrimary || e.button!==0) return;
+    cancelAnimationFrame(frame);
+    drag={x:e.clientX,y:e.clientY,yaw,pitch,id:e.pointerId};
+    canvas.setPointerCapture(e.pointerId);
+  });
+  on(canvas,'pointermove',e=>{
+    if (!drag && e.pointerType==='mouse') {
+      const link=pick(e);
+      const label=link ? 'Open '+link.textContent : hint;
+      if (status.textContent!==label) status.textContent=label;
+      canvas.style.cursor=link?'pointer':'grab';
+      return;
+    }
+    if(drag?.id!==e.pointerId) return;
+    if (Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5 && !drag.moved) return;
+    drag.moved=true;
+    canvas.style.cursor='grabbing';
+    status.textContent='Drag to rotate';
+    yaw=drag.yaw-(e.clientX-drag.x)*5/desk.clientWidth;
+    if(e.pointerType==='mouse') pitch=Math.max(.12,Math.min(1.15,drag.pitch+(e.clientY-drag.y)*2/desk.clientWidth));
+    cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(render);
+  });
+  on(canvas,'pointerup',e=>{
+    if(drag?.id===e.pointerId && !drag.moved) pick(e)?.click();
+  });
+  on(canvas,'pointerleave',()=>{status.textContent=hint});
+  on(canvas,'lostpointercapture',()=>{drag=null;canvas.style.cursor='grab';status.textContent=hint});
+  function rotate(dir){
+    if(!dir) turn(yaw+Math.atan2(Math.sin(.406-yaw),Math.cos(.406-yaw)),.409);
+    else turn(yaw+dir*.68);
+  }
+  desk.querySelectorAll('[data-turn]').forEach(button=>on(button,'click',()=>rotate(Number(button.dataset.turn))));
+  on(desk,'keydown',e=>{
+    if(e.key==='Escape') stop(false);
+    if(['ArrowLeft','ArrowRight','Home'].includes(e.key)) {
+      e.preventDefault();
+      rotate(e.key==='Home'?0:e.key==='ArrowLeft'?-1:1);
+    }
+  });
+  signal.throwIfAborted();
+  desk.prepend(canvas);
+  observer.observe(desk);
+  signal.addEventListener('abort',()=>{
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    canvas.remove();
+    data.remove();
+    program.remove();
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+  },{once:true});
+  resize();
+  turn(yaw+.16);
+}

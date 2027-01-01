@@ -36,3 +36,13 @@ Built the public [Margin IQ source](https://github.com/vatsal594/Margin-IQ/tree/
 The [studio-v2 release](https://github.com/vatsal594/portfolio/tree/studio-v2) contains the refreshed portfolio. Verified the downloadable source ZIP and the served files. On the served preview, a simulated phone completed the quote, screenshot and résumé download flow. A separate clone of studio-v1 matched the original website files byte for byte.
 
 The source repository is public by request. The hosted review preview is private. No production deployment, domain purchase, DNS change or visitor analytics was requested in the GitHub delivery decision.
+
+## Current iteration
+
+Continue on main with ordinary commits. No new branches or release tags.
+
+- [x] Review lightweight 3D options on GitHub and choose a direction.
+- [x] Offer a user-activated 3D view of the original desk, with a static fallback.
+- [ ] Add a dedicated experience section and expand the project stories.
+- [x] Improve motion, touch navigation and keyboard controls.
+- [ ] Check payloads, accessibility, light and dark themes, and publish changes to the existing repository.

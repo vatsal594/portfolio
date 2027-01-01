@@ -4,6 +4,11 @@
   "scripts": {
     "start": "python3 -m http.server 4173 --directory site --bind 127.0.0.1",
     "build": "node build.mjs",
-    "test": "python3 tests/portfolio.py"
+    "test": "python3 tests/portfolio.py",
+    "desk": "esbuild art/desk.js --bundle --minify --format=esm --outfile=site/orbit.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "ogl": "1.0.11"
   }
 }

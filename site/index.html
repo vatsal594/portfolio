@@ -26,7 +26,7 @@
 }
 </script>
 <link rel="icon" type="image/svg+xml" href="mark.svg">
-<link rel="preload" href="fonts/PlusJakartaSans.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/PlusJakartaSans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script>try{if(localStorage.getItem("studio-night")==="1")document.documentElement.className="night"}catch{}</script>
 <script defer src="studio.js"></script>
@@ -42,11 +42,12 @@
 <header class="wrap">
 <a class="brand" href="#top" aria-label="VS. Vatsal Savani home">VS<span>.</span></a>
 <div class="location"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><circle cx="12" cy="12" r="9"/><path id="hour" d="M12 12V7"/><path id="minute" d="M12 12V5"/></svg>Mumbai, India <time id="clock"></time></div>
-<nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a><a class="cv" href="Vatsal-Savani.pdf" download aria-label="Download résumé (PDF)">Résumé<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a></nav>
+<nav aria-label="Main"><div id="sections"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="#contact">Contact</a></div><a class="cv" href="Vatsal-Savani.pdf" download aria-label="Download résumé (PDF)">Résumé<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a></nav>
 <button class="theme js" aria-label="Dark mode" aria-pressed="false">
 <svg class="icon moon" viewBox="0 0 24 24"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/></svg>
 <svg class="icon sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
 </button>
+<button class="menu" aria-label="Navigation menu" aria-controls="sections" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
 </header>
 <main class="wrap">
 <section class="hero" aria-labelledby="name">
@@ -63,7 +64,7 @@
 <defs><pattern id="scan" width="4" height="5" patternUnits="userSpaceOnUse"><path d="M0 .5H4" stroke="#121416" stroke-opacity=".32" stroke-width="1.3"/></pattern></defs>
 <g transform="matrix(1 .17 0 1 417 338)">
 <g class="face">
-<g class="eyes"><path d="M-52-42h18v34h-18zM34-42h18v34H34z"/></g>
+<g class="look"><g class="eyes"><path d="M-52-42h18v34h-18zM34-42h18v34H34z"/></g></g>
 <path d="M-63 9h12v12h12v10h78V21h12V9h12v16H52v11H40v8h-80v-8h-12V25h-11z"/>
 </g>
 <rect x="-97" y="-64" width="194" height="133" fill="url(#scan)"/>
@@ -71,6 +72,17 @@
 <a class="hit crt" href="#work" aria-label="Computer — view work"><span>Work</span></a>
 <a class="hit plant" href="#about" aria-label="Plant — about Vatsal"><span>About</span></a>
 <a class="hit radio" href="#contact" aria-label="Radio — contact Vatsal"><span>Contact</span></a>
+<a class="hit keys" href="#experience" aria-label="Keyboard — experience"><span>Experience</span></a>
+<div class="desk-tools" hidden>
+<button class="start-desk"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12m9-5-9 5-9-5"/></svg>Explore in 3D</button>
+<div class="orbit" role="group" aria-label="Desk controls" hidden>
+<button data-turn="-1" aria-label="Rotate left"><svg class="icon" style="transform:rotate(180deg)"><use href="#arrow"/></svg></button>
+<button data-turn="0">Reset</button>
+<button data-turn="1" aria-label="Rotate right"><svg class="icon"><use href="#arrow"/></svg></button>
+<button class="finish">Done</button>
+</div>
+<span role="status" aria-live="polite"></span>
+</div>
 </div>
 </section>
 <section id="work" aria-labelledby="work-title">
@@ -141,14 +153,13 @@
 </article>
 </div>
 </section>
-<section id="about" class="lower" aria-labelledby="about-title">
-<div class="bio-title">
-<h2 id="about-title">About me</h2>
-<a class="cv" href="Vatsal-Savani.pdf" download>Download résumé <span>PDF</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
-</div>
-<div class="bio">
-<p>I’m based in Mumbai. Since September 2025, I’ve managed relationships with resellers and registrars at ResellerClub and LogicBoxes. On a typical day, I might negotiate a renewal, help a partner connect to an API or review their plans for the next quarter.</p>
-<p>I studied computer science. When I found myself looking up costs and converting currencies for every quote, I used Claude Code to turn that spreadsheet routine into <a class="story" href="#margin-iq">Margin IQ</a>.</p>
+<section id="experience" class="lower" aria-labelledby="xp-title">
+<div class="bio-title"><h2 id="xp-title">Experience</h2>
+<p class="dates"><time datetime="2025-09">Sep 2025</time> – Present</p></div>
+<div class="career">
+<h3>Newfold Digital</h3>
+<p class="role">Account Manager, Associate · Key Accounts</p>
+<p>I manage relationships with domain resellers and registrars at ResellerClub and LogicBoxes. My work ranges from negotiating renewals and running quarterly reviews to helping a partner connect their storefront to an API.</p>
 <div class="stories">
 <details>
 <summary>Reconnecting after three years</summary>
@@ -158,9 +169,21 @@
 <summary>How a currency shift changed our prices</summary>
 <p>While reviewing registry price increases, I spotted a problem. Exchange rates had shifted, and we were paying more for some domain extensions than we charged partners. I worked with our pricing and marketing teams to adjust the selling prices and bring those extensions back into profit.</p>
 </details>
-</div>
-</div>
+<details>
+<summary>From a conference list to a conversation</summary>
+<p>For WordCamp Asia and ICANN 85, I researched attendees and identified potential partners. Our team arranged meetings, and I handled 18 follow-ups after the events.</p>
+</details>
+</div></div>
 </section>
+<section id="about" class="lower" aria-labelledby="about-title">
+<div class="bio-title">
+<h2 id="about-title">About me</h2>
+<a class="cv" href="Vatsal-Savani.pdf" download>Download résumé <span>PDF</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+</div>
+<div class="bio">
+<p>I’m based in Mumbai. I like the part of account management where a conversation turns into something I can build.</p>
+<p>I earned my B.Sc. in Computer Science in 2025. When I found myself looking up costs and converting currencies for every quote, I used Claude Code to turn that spreadsheet routine into <a class="story" href="#margin-iq">Margin IQ</a>.</p>
+</div></section>
 <section id="contact" class="lower"><h2>Let’s talk<span>.</span></h2><div>
 <p>Want to talk about partnerships, customer success or the tools I build? Send me a message on LinkedIn.</p>
 <div class="contacts">
