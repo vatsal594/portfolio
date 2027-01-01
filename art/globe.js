@@ -14,7 +14,7 @@ const LAND = `-168 66 -156 71 -128 70 -110 68 -95 69 -82 67 -85 62 -94 59 -92 57
 export function atlas() {
   const c = document.createElement('canvas'), pen = c.getContext('2d'), w = c.width = 1024, h = c.height = 512;
   const sea = pen.createLinearGradient(0, 0, 0, h);
-  sea.addColorStop(0, '#4f63ad'); sea.addColorStop(.5, '#2f3d8c'); sea.addColorStop(1, '#4f63ad');
+  sea.addColorStop(0, '#3f8fc4'); sea.addColorStop(.5, '#1766a8'); sea.addColorStop(1, '#3f8fc4');
   pen.fillStyle = sea; pen.fillRect(0, 0, w, h);
   const trace = list => {
     pen.beginPath();
@@ -23,20 +23,20 @@ export function atlas() {
   };
   pen.lineJoin = 'round';
   // Shallow water, then land, then the drier inland tones
-  for (const [line, color] of [[13, '#5d76bd55'], [6, '#7f97cf66']]) for (const l of LAND) { trace(l); pen.lineWidth = line; pen.strokeStyle = color; pen.stroke(); }
-  for (const l of LAND) { trace(l); pen.fillStyle = '#cbb98a'; pen.fill(); pen.lineWidth = 2.5; pen.strokeStyle = '#9d8550'; pen.stroke(); }
-  trace([50, 45, 53, 45, 54, 37, 49, 38]); pen.fillStyle = '#5d76bd'; pen.fill();
+  for (const [line, color] of [[13, '#4db0d655'], [6, '#7fd0e266']]) for (const l of LAND) { trace(l); pen.lineWidth = line; pen.strokeStyle = color; pen.stroke(); }
+  for (const l of LAND) { trace(l); pen.fillStyle = '#5d9a4c'; pen.fill(); pen.lineWidth = 2.5; pen.strokeStyle = '#3d7438'; pen.stroke(); }
+  trace([50, 45, 53, 45, 54, 37, 49, 38]); pen.fillStyle = '#3f8fc4'; pen.fill();
   pen.globalCompositeOperation = 'source-atop';
   for (const l of LAND) {
     pen.save(); trace(l); pen.clip();
-    for (const [lon, lat, r, color] of [[-60, -5, 70, '#6f8f55'], [22, 0, 62, '#6f8f55'], [110, 5, 70, '#6f8f55'], [-80, 40, 60, '#8fa066'], [95, 60, 150, '#90a272'], [-105, 58, 90, '#90a272'], [10, 22, 80, '#dcb877'], [48, 24, 50, '#dcb877'], [133, -25, 50, '#d9a266'], [78, 20, 32, '#93a262'], [-40, 75, 70, '#eeeae0'], [0, -85, 600, '#eeeae0']]) {
+    for (const [lon, lat, r, color] of [[-60, -5, 70, '#2f7a3a'], [22, 0, 62, '#2f7a3a'], [110, 5, 70, '#2f7a3a'], [-80, 40, 60, '#6fa850'], [95, 60, 150, '#4f8f4a'], [-105, 58, 90, '#4f8f4a'], [10, 22, 62, '#c9b46a'], [48, 24, 40, '#c9b46a'], [133, -25, 40, '#c2a25c'], [78, 20, 32, '#55a04a'], [-40, 75, 70, '#eeeae0'], [0, -85, 600, '#eeeae0']]) {
       const x = (lon + 180) / 360 * w, y = (90 - lat) / 180 * h, g = pen.createRadialGradient(x, y, 0, x, y, r);
       g.addColorStop(0, color); g.addColorStop(1, color + '00');
       pen.fillStyle = g; pen.fillRect(x - r, y - r, r * 2, r * 2);
     }
     pen.restore();
   }
-  pen.strokeStyle = '#f2e6c433'; pen.lineWidth = 1.2;
+  pen.strokeStyle = '#e8f6ff38'; pen.lineWidth = 1.2;
   for (let i = 0; i <= 12; i++) { pen.beginPath(); pen.moveTo(i * w / 12, 0); pen.lineTo(i * w / 12, h); pen.stroke(); }
   for (let i = 1; i < 6; i++) { pen.beginPath(); pen.moveTo(0, i * h / 6); pen.lineTo(w, i * h / 6); pen.stroke(); }
   const map = new CanvasTexture(c);
