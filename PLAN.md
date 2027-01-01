@@ -4,7 +4,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 
 [Live site](https://vatsal594.github.io/portfolio/) · [Source history](https://github.com/vatsal594/portfolio/commits/main) · [Published builds](https://github.com/vatsal594/portfolio/commits/gh-pages)
 
-**Latest update** · [Source 5eb053a](https://github.com/vatsal594/portfolio/commit/5eb053a) shipped in [Pages deployment 51038ed](https://github.com/vatsal594/portfolio/actions/runs/53154794120). All 21 public files matched the build. The desk computer now shows each project and opens its case study. Live checks passed in emulated phone and desktop Chrome. Next, add a prompt on the static desk so more visitors find the 3D view. See [DESIGN-NOTES.md](DESIGN-NOTES.md) and [CLAUDE-PLAN.md](CLAUDE-PLAN.md).
+**Latest update** · [Source 1694e29](https://github.com/vatsal594/portfolio/commit/1694e29) shipped in [Pages deployment 81b562f](https://github.com/vatsal594/portfolio/actions/runs/53155601882). All 21 public files matched the build. A Tap me note on the desk now opens the projects in 3D in one step. Live checks passed in emulated phone and desktop Chrome. Next, record a physical Android and iPhone check, then collect feedback with the five-minute test. See [DESIGN-NOTES.md](DESIGN-NOTES.md) and [CLAUDE-PLAN.md](CLAUDE-PLAN.md).
 
 ## Phase 1 · Polish the experience
 
@@ -12,7 +12,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 - [x] Add an optional radio sound with a visible response. Keep contact navigation available. Select **Radio** beside **Explore in 3D** for the sound, or tap the orange radio for Contact.
 - [x] Add a guided 3D desk tour, night lighting, a playable table tennis rally, a theme reveal and layered project art.
 - [x] Show each project on the desk computer and open its case study from there.
-- [x] Prompt visitors to tap the computer, opening the projects in 3D in one step. Built on `tap-me`, pending deployment.
+- [x] Prompt visitors to tap the computer, opening the projects in 3D in one step.
 - [x] Improve section transitions and test keyboard, touch and reduced motion.
 - [ ] Verify on physical Android and iPhone devices. Browser emulation is tracked separately.
 
