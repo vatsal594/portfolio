@@ -4,7 +4,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 
 [Live site](https://vatsal594.github.io/portfolio/) · [Source history](https://github.com/vatsal594/portfolio/commits/main) · [Published builds](https://github.com/vatsal594/portfolio/commits/gh-pages)
 
-**Latest update** · [Source f8938b3](https://github.com/vatsal594/portfolio/commit/f8938b3) shipped in [Pages deployment 6ebaa40](https://github.com/vatsal594/portfolio/actions/runs/53149991174). All 17 public files matched the build. It puts results on the first screen. Next, run the tests on every push and check the site on physical phones. [CLAUDE-PLAN.md](CLAUDE-PLAN.md) has the audit and order of work.
+**Latest update** · [Source 9f1ebbb](https://github.com/vatsal594/portfolio/commit/9f1ebbb) shipped in [Pages deployment 0aa25b6](https://github.com/vatsal594/portfolio/actions/runs/53151333350). All 17 public files matched the build. It updates the work stories and replaces the résumé with a current two-page version. Next, run the tests on every push and check the site on physical phones. [CLAUDE-PLAN.md](CLAUDE-PLAN.md) has the audit and order of work.
 
 ## Phase 1 · Polish the experience
 
