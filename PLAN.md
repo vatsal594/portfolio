@@ -4,7 +4,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 
 [Live site](https://vatsal594.github.io/portfolio/) · [Source history](https://github.com/vatsal594/portfolio/commits/main) · [Published builds](https://github.com/vatsal594/portfolio/commits/gh-pages)
 
-**Latest update** · [Source ddd4320](https://github.com/vatsal594/portfolio/commit/ddd4320) shipped in [Pages deployment 2e1f062](https://github.com/vatsal594/portfolio/actions/runs/53180945015). It adds 3D domain keys, a career journey that follows the scroll, 3D gear and written answers from the desk computer. Next, test Safari and a real phone. See [DESIGN-NOTES.md](DESIGN-NOTES.md) and [CLAUDE-PLAN.md](CLAUDE-PLAN.md).
+**Latest update** · [Source 55065a2](https://github.com/vatsal594/portfolio/commit/55065a2) shipped in [Pages deployment 373a05e](https://github.com/vatsal594/portfolio/actions/runs/53181655287). It fixes a hidden error while the 3D keys load. The release before it was [2e1f062](https://github.com/vatsal594/portfolio/actions/runs/53180945015). That one added 3D domain keys, a career journey that follows the scroll, 3D gear and written answers from the desk computer. Next, test Safari and a real phone. See [DESIGN-NOTES.md](DESIGN-NOTES.md) and [CLAUDE-PLAN.md](CLAUDE-PLAN.md).
 
 ## Phase 1 · Polish the experience
 
