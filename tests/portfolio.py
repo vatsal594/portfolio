@@ -107,7 +107,8 @@ with sync_playwright() as pw:
         check(page)
         assert page.evaluate("document.getAnimations().length===0")
         assert page.evaluate("document.querySelector('img').naturalWidth > 0")
-        size = page.evaluate('performance.getEntriesByType("resource").concat(performance.getEntriesByType("navigation")).reduce((sum,e)=>sum+e.encodedBodySize,0)')
+        # The 3D code loads after the page and has its own limit in world.py.
+        size = page.evaluate('performance.getEntriesByType("resource").concat(performance.getEntriesByType("navigation")).filter(e=>!e.name.endsWith("/world.js")).reduce((sum,e)=>sum+e.encodedBodySize,0)')
         print(w, 'bytes including HTML', size)
         assert size < (148000 if mobile else 188000)
         assert page.evaluate('performance.getEntriesByType("resource").every(e => e.name.startsWith(location.origin))')
