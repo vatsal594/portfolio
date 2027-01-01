@@ -101,6 +101,8 @@ export function light() {
 // The table tennis game gets the graphics chip to itself.
 const busy = () => document.documentElement.classList.contains('gaming');
 
+export const studio = () => engine;
+
 // A stage draws only while it is on screen, the tab is open and something is moving.
 export function stage(host, {fov = 30, shadow = 0} = {}) {
   const scene = new Scene(), camera = new PerspectiveCamera(fov, 1, .1, 120);
@@ -138,10 +140,14 @@ export function stage(host, {fov = 30, shadow = 0} = {}) {
     if (w > wideEdge || h > tallEdge) engine.setSize(wideEdge = Math.max(w, wideEdge), tallEdge = Math.max(h, tallEdge), false);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     else pen.clearRect(0, 0, w, h);
-    engine.setViewport(0, 0, w, h);
-    engine.setScissor(0, 0, w, h);
-    engine.setScissorTest(true);
-    engine.render(scene, camera);
+    const frame = () => {
+      engine.setViewport(0, 0, w, h);
+      engine.setScissor(0, 0, w, h);
+      engine.setScissorTest(true);
+    };
+    // A scene can develop its own picture, for example with bloom and grading.
+    if (view.paint) view.paint(engine, w, h, frame, pace.quality);
+    else { frame(); engine.render(scene, camera); }
     pen.drawImage(engine.domElement, 0, tallEdge - h, w, h, 0, 0, w, h);
   }
   function tick(now) {
@@ -169,7 +175,13 @@ export function stage(host, {fov = 30, shadow = 0} = {}) {
   view.wake = wake;
   view.begin = async () => {
     size();
-    await engine.compileAsync(scene, camera);
+    engine.setRenderTarget(view.film || null);
+    const compiled = engine.compileAsync(scene, camera);
+    engine.setRenderTarget(null);
+    await compiled;
+    // Heavy scenes draw once while the page is idle, so arriving at them is smooth.
+    for (const step of view.warm || []) { await pause(); step(); }
+    if (view.warm) { await pause(); draw(); }
     new ResizeObserver(size).observe(host);
     new IntersectionObserver(all => { visible = all.at(-1).isIntersecting; wake(); }).observe(host);
     document.addEventListener('visibilitychange', wake);

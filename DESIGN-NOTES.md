@@ -63,6 +63,8 @@ Every scene shares one graphics engine and stops drawing when it is off screen o
 
 - The covers keep their meaning in 3D. Registrations stay flat on the chart while visits rise, which is the point of that case study.
 - The city shows where I live instead of saying it again. It follows Mumbai time, and the slider lets visitors see the other hours.
+- Its realism comes from light and surfaces, all made in code with no image downloads: weathered materials, a sky that lights the scene, a reflecting sea, soft shadows, bloom, light shafts and grading. The gulls steer by their neighbors.
+- Displacement, refraction, motion blur and river simulation were left out. They cost speed and would barely show at this size.
 - The first version made loading slower. Simpler shapes and building in small steps brought the longest build step down from 1.5 seconds to 0.3 with the processor slowed four times.
 
 ## Calmer toys
