@@ -7,10 +7,13 @@
     "deploy": "bash scripts/publish-pages.sh",
     "test": "python3 tests/portfolio.py",
     "desk": "esbuild art/desk.js --bundle --minify --format=esm --outfile=site/orbit.js",
-    "game": "esbuild art/game.js --bundle --minify --format=esm --outfile=site/game.js"
+    "game": "esbuild art/game.js --bundle --minify --format=esm --outfile=site/game.js",
+    "world": "esbuild art/world.js --bundle --minify --format=esm --outfile=site/world.js"
   },
   "devDependencies": {
+    "cannon-es": "0.20.0",
     "esbuild": "0.25.12",
-    "ogl": "1.0.11"
+    "ogl": "1.0.11",
+    "three": "0.188.0"
   }
 }

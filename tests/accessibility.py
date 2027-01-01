@@ -35,7 +35,7 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
         check(page,'ask notes')
         page.keyboard.press('Escape')
         page.locator('.start-desk').click()
-        page.locator('canvas').wait_for(state='visible',timeout=10000)
+        page.locator('.studio canvas').wait_for(state='visible',timeout=10000)
         check(page,'desk controls')
         page.locator('.guide button').nth(1).click()
         check(page,'desk tour')

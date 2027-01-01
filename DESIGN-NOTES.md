@@ -48,3 +48,13 @@ The fade-up on every section was removed. It is the most common effect on templa
 
 - Model a pickleball paddle for the desk in Blender.
 - Play the game’s ball sounds, off by default.
+
+## 3D scenes
+
+I went through 225 portfolio links from Muzli, Awwwards and Web Design Awards, and 205 of them opened. I also compared sites from developer-portfolios. Ideas only; no code or artwork was copied.
+
+- Objects you can touch hold attention longer than effects that play by themselves. The domain keys are the one big toy, and they say what the job is about.
+- The strongest sites tell a story with the scroll. The desk computer rolls through the career, and the page keeps its normal scrolling.
+- Many award winners opened on a loading screen. Here the page appears first and the 3D arrives afterwards.
+
+Every scene shares one graphics engine and stops drawing when it is off screen or still. If a device falls behind, the picture gets slightly softer before it gets slower. Visitors who prefer less motion get still scenes and the plain career list.

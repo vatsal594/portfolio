@@ -382,3 +382,30 @@ const leave = new IntersectionObserver(desks => {
   import('./buddy.js').then(buddy => buddy.start()).catch(() => {});
 }, {threshold:[0, .25]});
 leave.observe(scene);
+
+// The 3D scenes come from three.js and wait until the page itself has finished loading.
+const capable = window.WebGL2RenderingContext && window.ResizeObserver && !navigator.connection?.saveData;
+const road = document.querySelector('.road');
+road.classList.toggle('pinned', Boolean(capable && motion.matches));
+function goFlat() {
+  road.classList.remove('pinned');
+  root.classList.add('flat');
+}
+if (!capable) goFlat();
+function loadWorld() {
+  if (capable) setTimeout(() => import('./world.js').then(world => world.start()).catch(goFlat), 300);
+}
+if (document.readyState === 'complete') loadWorld();
+else addEventListener('load', loadWorld, {once:true});
+
+// Words of the statement light up as it is read.
+const statement = document.querySelector('.statement');
+if (motion.matches && window.CSS?.supports('animation-timeline: view()')) {
+  const words = statement.textContent.split(' ');
+  statement.replaceChildren(...words.flatMap((word, i) => {
+    const span = document.createElement('span');
+    span.textContent = word;
+    span.style.setProperty('--at', (18 + i / words.length * 34).toFixed(1) + '%');
+    return [span, ' '];
+  }));
+}

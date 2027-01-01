@@ -47,7 +47,7 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
             assert 'orbit.js' not in paths and 'desk.bin' not in paths
             start=page.locator('.start-desk')
             start.click()
-            canvas=page.locator('canvas')
+            canvas=page.locator('.studio canvas')
             expect(canvas).to_be_visible(timeout=10000)
             assert 'desk.bin' in paths
             # Compare the model above the controls, excluding button focus and hover.
