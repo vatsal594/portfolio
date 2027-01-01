@@ -4,7 +4,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 
 [Live site](https://vatsal594.github.io/portfolio/) · [Source history](https://github.com/vatsal594/portfolio/commits/main) · [Published builds](https://github.com/vatsal594/portfolio/commits/gh-pages)
 
-**Latest update** · [Source 539761c](https://github.com/vatsal594/portfolio/commit/539761c) shipped in [Pages deployment a224dac](https://github.com/vatsal594/portfolio/actions/runs/53191288010). It makes the miniature Mumbai realistic, with weathered surfaces, a reflecting sea and natural light. Next, test Safari and a real phone. See [DESIGN-NOTES.md](DESIGN-NOTES.md) and [CLAUDE-PLAN.md](CLAUDE-PLAN.md).
+**Latest update** · [Source 513893d](https://github.com/vatsal594/portfolio/commit/513893d) shipped in [Pages deployment c4de989](https://github.com/vatsal594/portfolio/actions/runs/53192925757). It gives the dumbbell and table tennis bat realistic surfaces and soft shadows. Next, test Safari and a real phone. See [DESIGN-NOTES.md](DESIGN-NOTES.md) and [CLAUDE-PLAN.md](CLAUDE-PLAN.md).
 
 ## Phase 1 · Polish the experience
 
@@ -16,6 +16,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 - [x] Float the domain keys in neat rows, turn Beyond work into a pickleball court with a new dumbbell, and smooth the table tennis game.
 - [x] Turn the two project covers into 3D models, and add a miniature Mumbai to About that follows the real time there.
 - [x] Make the miniature Mumbai realistic.
+- [x] Give the dumbbell and table tennis bat realistic surfaces.
 - [x] Add 3D scenes: floating domain keys, a pile to throw around, a career journey that follows the scroll, and a dumbbell and bat.
 - [x] Let visitors ask the computer six questions with written answers, and play eight notes. Inspired by the playful portfolios in emmabostian/developer-portfolios.
 - [x] Add the computer's face as a companion between the first and last desk. It loads after the hero, reacts to the demos and can be hidden for the visit.
