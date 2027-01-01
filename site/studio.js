@@ -116,7 +116,7 @@ if (modal.showModal) {
   const ticket = document.querySelector('.ticket').cloneNode(true);
   const choices = document.querySelectorAll('.choices button');
   const note = document.querySelector('#campaigns .decision');
-  const notes = [note.textContent, 'I coordinated storefront prices, a header countdown and banners across the control panel and helpdesk, then reversed the changes after the sale.'];
+  const notes = [note.textContent, 'I compared 13 hero designs and 11 card styles, keeping the sale artwork consistent with the rest of the site.'];
   sale.append(flyer);
   choices.forEach((btn,i)=>btn.onclick=()=>{
     choices.forEach(item=>item.setAttribute('aria-pressed',item===btn));

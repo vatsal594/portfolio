@@ -35,7 +35,7 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
             # A new question replaces an answer that is still typing.
             questions.nth(0).click()
             questions.nth(4).click()
-            expect(page.locator('.reply')).to_have_text('Send me a message on LinkedIn.')
+            expect(page.locator('.reply')).to_have_text('Message me on LinkedIn, or find my email and number under Let’s talk.')
             page.keyboard.press('3')
             assert box.get_attribute('data-note') is None
             questions.last.click()

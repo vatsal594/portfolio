@@ -1,11 +1,10 @@
 // A close-up of the desk computer. Every answer is written here; nothing is generated or sent anywhere.
-const LINKEDIN = 'https://www.linkedin.com/in/vatsalsavanicodes/';
 const ANSWERS = [
   ['What do you do?', 'I manage key accounts at Newfold Digital, and I build pricing tools for domain and hosting partners.', 'See my experience', '#experience'],
   ['What have you built?', 'Margin IQ. It cut quoting from 12 minutes to 2, by my estimate. Before that, I converted every price by hand.', 'Open Margin IQ', '#margin-iq'],
   ['Tell me about a problem you solved', 'Exchange rates shifted, and some domains cost us more than we charged for them. I spotted it and worked with two teams to bring them back into profit.', 'Read the story', '#experience'],
   ['What do you do after work?', 'I train at the gym and play pickleball or table tennis. I also try out new ideas with vibe coding.', 'Play table tennis', '#beyond'],
-  ['How do I reach you?', 'Send me a message on LinkedIn.', 'Open LinkedIn', LINKEDIN],
+  ['How do I reach you?', 'Message me on LinkedIn, or find my email and number under Let’s talk.', 'Go to Let’s talk', '#contact'],
   ['Play a famous song', 'Press the glowing key each time. I bet you know this one.']
 ];
 // Traditional tunes that anyone may use. Each one tunes the eight keys to its own scale; a pair is key and length in beats.
