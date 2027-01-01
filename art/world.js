@@ -3,6 +3,7 @@ import { calm, light, pause as idle, power, settled } from './kit.js';
 import { board, floaters } from './keys.js';
 import { journey } from './journey.js';
 import { gear } from './gear.js';
+import { net } from './net.js';
 import { cover } from './projects.js';
 import { mumbai } from './mumbai.js';
 
@@ -24,7 +25,8 @@ export async function start() {
     () => cover(find('#growth .model'), 'week'),
     () => mumbai(find('.city .skyline'), find('.city')),
     () => gear(find('.gear.weights'), 'weights'),
-    () => gear(find('.gear.paddle'), 'bat')
+    () => gear(find('.gear.paddle'), 'bat'),
+    () => net(find('.net'))
   ];
   try {
     for (const prepare of [power, light]) { await idle(); prepare(); }
