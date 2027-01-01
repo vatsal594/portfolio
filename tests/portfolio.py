@@ -71,6 +71,26 @@ def check_booking(page):
     expect(page.locator('.visit')).to_be_hidden()
     expect(page.locator('.times button').last).to_have_attribute('aria-pressed','true')
 
+def check_navigation(page):
+    # The bar stays in view, marks the current section and never covers a heading.
+    for name in ['experience','about','contact','work']:
+        page.evaluate("id => document.getElementById(id).scrollIntoView({behavior:'instant'})", name)
+        expect(page.locator('#sections [aria-current]')).to_have_attribute('href', '#'+name)
+        expect(page.locator('.theme')).to_be_in_viewport(ratio=1)
+        bar = page.locator('header').bounding_box()
+        assert page.locator('#'+name+' h2').first.bounding_box()['y'] >= bar['y'] + bar['height']
+    page.evaluate('scrollTo(0,0)')
+
+def check_missing(browser):
+    for width in [320,1440]:
+        page = browser.new_page(viewport={'width':width,'height':800})
+        page.goto(url+'404.html')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        expect(page.locator('.pill')).to_be_in_viewport(ratio=1)
+        page.locator('.pill').click()
+        expect(page.locator('#name')).to_be_visible()
+        page.close()
+
 def capture(page, name):
     if os.getenv("CAPTURES"):
         page.screenshot(path=f"{os.environ['CAPTURES']}/{name}.png", full_page=True)
@@ -89,7 +109,7 @@ with sync_playwright() as pw:
         assert page.evaluate("document.querySelector('img').naturalWidth > 0")
         size = page.evaluate('performance.getEntriesByType("resource").concat(performance.getEntriesByType("navigation")).reduce((sum,e)=>sum+e.encodedBodySize,0)')
         print(w, 'bytes including HTML', size)
-        assert size < (176000 if mobile else 269000)
+        assert size < (140000 if mobile else 180000)
         assert page.evaluate('performance.getEntriesByType("resource").every(e => e.name.startsWith(location.origin))')
         assert json.loads(page.locator('script[type="application/ld+json"]').text_content())['name'] == 'Vatsal Savani'
         assert page.locator('[property="og:image"]').get_attribute('content').endswith('/images/share.jpg')
@@ -97,6 +117,7 @@ with sync_playwright() as pw:
         capture(page, w)
         check_evidence(page)
         check_booking(page)
+        check_navigation(page)
         price = page.locator('.live input')
         price.press('Home')
         expect(page.locator('#margin')).to_have_text('0% margin')
@@ -193,9 +214,10 @@ with sync_playwright() as pw:
             page.locator(sel).click()
             expect(page).to_have_url(url+'#'+target)
         page.close()
+    check_missing(b)
     for js in [True,False]:
         page = b.new_page(viewport={"width":320,"height":640},java_script_enabled=js, reduced_motion='reduce')
-        page.route('**/*.webp',lambda route:route.abort())
+        page.route('**/images/*',lambda route:route.abort())
         page.goto(url)
         check(page)
         if js:

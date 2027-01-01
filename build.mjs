@@ -16,6 +16,9 @@ if (publicUrl) {
     .replaceAll('https://raw.githubusercontent.com/vatsal594/portfolio/main/site/images/share.jpg', page + 'images/share.jpg')
     .replace('</head>', '<link rel="canonical" href="' + page + '">\n<meta property="og:url" content="' + page + '">\n</head>');
   writeFileSync('dist/index.html', html);
+  // A missing address can be nested, so the error page needs fixed links.
+  writeFileSync('dist/404.html', readFileSync('site/404.html','utf8')
+    .replace('<head>', '<head>\n<base href="' + url.pathname.replaceAll('&','&amp;') + '">'));
   writeFileSync('dist/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + page + '</loc></url></urlset>\n');
   writeFileSync('dist/robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + url.href + 'sitemap.xml\n');
 }

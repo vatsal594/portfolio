@@ -359,3 +359,13 @@ book.onclick = () => {
   visit.querySelector('em').textContent = state;
   visit.querySelector('span').textContent = times.querySelector('[aria-pressed=true]').textContent;
 };
+
+// Mark the section being read. Sections outside the menu clear the mark.
+const places = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    const link = header.querySelector('#sections a[href="#' + target.id + '"]');
+    if (isIntersecting) link?.setAttribute('aria-current', 'location');
+    else link?.removeAttribute('aria-current');
+  }
+}, {rootMargin:'-40% 0px -59%'});
+document.querySelectorAll('main > section[id]').forEach(section => places.observe(section));
