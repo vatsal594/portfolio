@@ -17,6 +17,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 - [x] Turn the two project covers into 3D models, and add a miniature Mumbai to About that follows the real time there.
 - [x] Make the miniature Mumbai realistic.
 - [x] Give the dumbbell and table tennis bat realistic surfaces.
+- [x] Make the three Experience scenes realistic. Built on `real-experience`, pending deployment.
 - [x] Add 3D scenes: floating domain keys, a pile to throw around, a career journey that follows the scroll, and a dumbbell and bat.
 - [x] Let visitors ask the computer six questions with written answers, and play eight notes. Inspired by the playful portfolios in emmabostian/developer-portfolios.
 - [x] Add the computer's face as a companion between the first and last desk. It loads after the hero, reacts to the demos and can be hidden for the visit.

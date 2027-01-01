@@ -54,7 +54,7 @@ export function sticker(w, h, map) {
 }
 
 export const FACE = ['.X....X.', '.X....X.', 'X......X', '.X....X.', '..XXXX..'];
-export function computer() {
+export function computer(shell = plastic, glass = plastic, rubber = plastic) {
   const pixel = new MeshBasicMaterial({vertexColors:true, toneMapped:false});
   const group = new Group();
   const cells = [];
@@ -63,12 +63,12 @@ export function computer() {
   }));
   group.add(toy([
     [rounded(1.06, .98, .8, .13), CREAM, [0, .58, 0]],
-    [rounded(.84, .66, .06, .06), INK, [0, .62, .385]],
-    [rounded(.16, .05, .04, .02), ORANGE, [-.3, .19, .39]],
+    [rounded(.16, .05, .04, .02), ORANGE, [-.3, .19, .39]]
+  ], shell), toy([[rounded(.84, .66, .06, .06), INK, [0, .62, .385]]], glass), toy([
     [tube(.15, .2), INK, [-.34, .1, .24], [0, 0, Math.PI / 2]], [tube(.15, .2), INK, [.34, .1, .24], [0, 0, Math.PI / 2]],
     [tube(.15, .2), INK, [-.34, .1, -.24], [0, 0, Math.PI / 2]], [tube(.15, .2), INK, [.34, .1, -.24], [0, 0, Math.PI / 2]]
-  ]), toy(cells, pixel));
-  group.children[1].castShadow = false;
+  ], rubber), toy(cells, pixel));
+  group.children.at(-1).castShadow = false;
   return group;
 }
 
@@ -180,8 +180,10 @@ export function stage(host, {fov = 30, shadow = 0} = {}) {
     engine.setRenderTarget(null);
     await compiled;
     // Heavy scenes draw once while the page is idle, so arriving at them is smooth.
-    for (const step of view.warm || []) { await pause(); step(); }
-    if (view.warm) { await pause(); draw(); }
+    // A hidden scene has no size yet, so it has nothing to draw.
+    const warm = view.width ? view.warm : null;
+    for (const step of warm || []) { await pause(); step(); }
+    if (warm) { await pause(); draw(); }
     new ResizeObserver(size).observe(host);
     new IntersectionObserver(all => { visible = all.at(-1).isIntersecting; wake(); }).observe(host);
     document.addEventListener('visibilitychange', wake);
