@@ -101,8 +101,7 @@ if (modal.showModal) {
       modal.dataset.project = location.hash.slice(1);
       pager.querySelector('span').textContent = (order.indexOf(location.hash)+1)+' / '+order.length;
       body.replaceChildren(heading, project.detail);
-      const image = project.detail.querySelector('img[data-src]');
-      if (image && !image.hasAttribute('src')) image.src = image.dataset.src;
+      for (const image of project.detail.querySelectorAll('img[data-src]:not([src])')) image.src = image.dataset.src;
       if (!modal.open) modal.showModal();
       project.detail.scrollTop = 0;
     } else if (modal.open) {
@@ -111,16 +110,13 @@ if (modal.showModal) {
       trigger = null;
     }
   }
-  const sale = document.querySelector('.sale-art');
-  const flyer = document.querySelector('.flyer').cloneNode(true);
-  const ticket = document.querySelector('.ticket').cloneNode(true);
+  const sales = document.querySelectorAll('.sale-art');
   const choices = document.querySelectorAll('.choices button');
   const note = document.querySelector('#campaigns .decision');
-  const notes = [note.textContent, 'I coordinated storefront prices, a header countdown and banners across the control panel and helpdesk, then reversed the changes after the sale.'];
-  sale.append(flyer);
+  const notes = [note.textContent, 'I compared 13 hero designs and 11 card styles, keeping the sale artwork consistent with the rest of the site.'];
   choices.forEach((btn,i)=>btn.onclick=()=>{
     choices.forEach(item=>item.setAttribute('aria-pressed',item===btn));
-    sale.replaceChildren(i?ticket:flyer);
+    sales.forEach((sale,n)=>sale.hidden=n!==i);
     note.textContent=notes[i];
   });
 
@@ -213,7 +209,54 @@ const ask = tools.querySelector('.ask-me');
 ask.hidden = !modal.showModal;
 ask.onclick = () => import('./ask.js').then(screen => screen.open(ask)).catch(() => ask.hidden = true);
 
-// Synthesize one short dial sweep on request. Never start audio on navigation.
+// Synthesize a short burst of typing: each key is a noise click, a low thock and a quieter release.
+// Returns the last sound to finish.
+function typing(audio, begin) {
+  const vary = amount => 1+(Math.random()*2-1)*amount;
+  const buffer = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i=0; i<samples.length; i++) samples[i]=Math.random()*2-1;
+  const hit = (source, output, time, level, length) => {
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(.0001,time);
+    gain.gain.linearRampToValueAtTime(level,time+.002);
+    gain.gain.exponentialRampToValueAtTime(.0001,time+length);
+    source.connect(gain).connect(output);
+    source.start(time, ...(source.buffer ? [Math.random()*.8] : []));
+    source.stop(time+length);
+    return source;
+  };
+  const click = (output, time, pitch, level, length) => {
+    const noise = audio.createBufferSource();
+    const filter = audio.createBiquadFilter();
+    noise.buffer = buffer;
+    filter.type = 'bandpass';
+    filter.frequency.value = pitch;
+    filter.connect(output);
+    return hit(noise,filter,time,level,length);
+  };
+  // A word, a space, a second word after a pause, then Enter.
+  const beats = [0,.11,.2,.33,.43,.58,1,1.1,1.21,1.29,1.42,1.52,1.63,1.98];
+  let last;
+  beats.forEach((beat, i) => {
+    const enter = i===beats.length-1;
+    const deep = i===5 ? .62 : enter ? .78 : 1;
+    const time = begin+beat+Math.random()*.018;
+    const level = vary(.2)*(deep<1 ? 1.2 : 1);
+    const pan = audio.createStereoPanner();
+    pan.pan.value = enter ? .35 : deep<1 ? 0 : Math.random()*.6-.3;
+    pan.connect(audio.destination);
+    const thock = audio.createOscillator();
+    const pitch = 210*deep*vary(.08);
+    thock.frequency.setValueAtTime(pitch*1.5,time);
+    thock.frequency.exponentialRampToValueAtTime(pitch,time+.03);
+    hit(thock,pan,time,.26*level,.09/deep);
+    click(pan,time,2100*deep*vary(.15),.42*level,.035/deep);
+    last = click(pan,time+.075*vary(.15)/deep,3000*deep*vary(.12),.13*level,.025);
+  });
+  return last;
+}
+// Play it once on request. Never start audio on navigation.
 tune.onclick = async () => {
   if (scene.classList.contains('tuning')) return;
   let audio;
@@ -226,23 +269,7 @@ tune.onclick = async () => {
     audio = new AudioContext();
     scene.classList.add('tuning');
     scene.dispatchEvent(new Event('radio'));
-    const noise = audio.createBufferSource();
-    const buffer = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
-    const samples = buffer.getChannelData(0);
-    for (let i=0; i<samples.length; i++) samples[i]=Math.random()*2-1;
-    noise.buffer = buffer;
-    const filter = audio.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.Q.value = 6;
-    const gain = audio.createGain();
-    const time = audio.currentTime;
-    filter.frequency.setValueAtTime(350,time);
-    filter.frequency.exponentialRampToValueAtTime(2600,time+.46);
-    filter.frequency.exponentialRampToValueAtTime(560,time+.98);
-    gain.gain.setValueCurveAtTime([0,.32,.08,.36,.02,.2,.1,.38,.14,0],time,.99);
-    noise.connect(filter).connect(gain).connect(audio.destination);
-    noise.onended = finish;
-    noise.start();
+    typing(audio,audio.currentTime+.03).onended = finish;
     await audio.resume();
   } catch {
     finish();
