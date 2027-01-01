@@ -18,7 +18,13 @@ Plus Jakarta Sans and Caveat are local Google Fonts subsets under the SIL Open F
 
 Run `python3 art/share.py` to regenerate the social image from the current website. Run `python3 tests/accessibility.py /path/to/axe.min.js` for the optional automated WCAG checks with axe-core 4.14.1. The accessibility scan opens the 3D viewer and requires WebGL. Both use Playwright with Chromium.
 
-## Static hosting
+## GitHub Pages
+
+The production URL is [vatsal594.github.io/portfolio](https://vatsal594.github.io/portfolio/). GitHub Pages serves the root of the `gh-pages` branch with HTTPS enabled. Use `main` for source and edits. The publishing branch contains only the static build and its history.
+
+After testing a change, commit and push it to `main`. From a clean checkout matching `origin/main`, run `npm run deploy` with Bash, Git, tar and Node 20 or newer. The command builds from the committed files, sets the full project URL, adds `.nojekyll` and pushes a fast-forward commit to `gh-pages` only when the output changes. Check the Pages deployment in GitHub Actions and verify the public URL. To roll back, revert the source change on `main`, test, push and run the same deployment command.
+
+## Other static hosting
 
 Use Node 20 or newer for `npm run build`. Set `SITE_URL` to the final HTTPS website address including any path prefix. The build writes canonical and social URLs, a sitemap and a robots file for that address. It also accepts Vercel’s production URL for projects without a custom domain. Without an address the site uses the share image in the public GitHub repository and omits the canonical URL.
 

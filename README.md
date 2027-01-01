@@ -1,5 +1,7 @@
 # Vatsal Savani
 
+[Visit the portfolio](https://vatsal594.github.io/portfolio/)
+
 A mobile-first portfolio about domain and hosting partnerships. Tap the monitor for projects, the keyboard for experience, the plant for a biography or the radio for contact links. Choose **Explore in 3D** to rotate the desk.
 
 The case studies let visitors price a domain and preview a quote, compare seasonal promotions, and explore a week of sample traffic and registration data.

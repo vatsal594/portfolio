@@ -13,7 +13,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 ## Current iteration
 
 
-Continue on main with ordinary commits. No new branches or release tags.
+Keep source changes on main with ordinary commits. Reserve gh-pages for the public build.
 
 - [x] Review lightweight 3D options on GitHub and choose a direction.
 - [x] Offer a user-activated 3D view of the original desk, with a static fallback.
@@ -42,4 +42,4 @@ Built the public [Margin IQ source](https://github.com/vatsal594/Margin-IQ/tree/
 
 ## Delivery
 
-The owner approved the public [GitHub repository](https://github.com/vatsal594/portfolio). The review preview is private. Publishing a production site and choosing its domain are separate decisions.
+The owner requested publication on GitHub Pages. The [portfolio](https://vatsal594.github.io/portfolio/) is live over HTTPS from the [same repository](https://github.com/vatsal594/portfolio). GitHub confirmed the [first deployment](https://github.com/vatsal594/portfolio/actions/runs/53147008503). The private preview remains separate.
