@@ -29,7 +29,7 @@ with ThreadingHTTPServer(('127.0.0.1',0), partial(SimpleHTTPRequestHandler, dire
                 expect(page.locator('.more')).to_be_visible()
                 assert page.locator('.reply').text_content() == page.locator('.said').text_content()
                 assert box.evaluate('el => el.scrollWidth <= el.clientWidth')
-            expect(page.locator('.more')).to_have_attribute('href', 'https://www.linkedin.com/in/vatsalsavanicodes/')
+            expect(page.locator('.more')).to_have_attribute('href', '#contact')
             questions.nth(1).click()
             expect(page.locator('.said')).to_contain_text('by my estimate')
             # A new question replaces an answer that is still typing.

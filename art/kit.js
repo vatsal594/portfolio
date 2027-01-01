@@ -19,7 +19,20 @@ export const plastic = new MeshStandardMaterial({vertexColors:true, roughness:.4
 // Small or distant boxes get fewer edge steps; nobody can see the difference, but every visitor would wait for it.
 export const rounded = (w, h, d, r = .08, steps = Math.max(w, h, d) < .7 ? 1 : 2) => new RoundedBoxGeometry(w, h, d, steps, r);
 // Long builds pause here, so scrolling and clicks are handled in between.
-export const pause = () => new Promise(done => window.requestIdleCallback ? requestIdleCallback(done, {timeout:900}) : setTimeout(done, 120));
+const spare = () => new Promise(done => window.requestIdleCallback ? requestIdleCallback(done, {timeout:900}) : setTimeout(done, 120));
+let scrolled = -1e4, patience = 3000;
+addEventListener('scroll', () => { scrolled = performance.now(); }, {passive:true});
+// The gaps between scrolling frames look idle too, so building waits for the page to rest.
+// Opening scenes share three seconds of patience. The last desk has a still picture and can wait longer.
+export async function pause() {
+  const since = performance.now(), limit = pace.ready ? 4000 : patience;
+  await spare();
+  while (performance.now() - scrolled < 180 && performance.now() - since < limit) {
+    await new Promise(done => setTimeout(done, 90));
+    await spare();
+    if (!pace.ready) patience -= 90;
+  }
+}
 export const tube = (r, h, top = r, sides = 36) => new CylinderGeometry(top, r, h, sides);
 export const block = (w, h, d) => new BoxGeometry(w, h, d);
 
@@ -185,7 +198,7 @@ export function stage(host, {fov = 30, shadow = 0, sharp = false} = {}) {
     // A hidden scene has no size yet, so it has nothing to draw.
     const warm = view.width ? view.warm : null;
     for (const step of warm || []) { await pause(); step(); }
-    if (warm) { await pause(); draw(); }
+    if (view.width) { await pause(); draw(); }
     new ResizeObserver(size).observe(host);
     new IntersectionObserver(all => { visible = all.at(-1).isIntersecting; wake(); }).observe(host);
     document.addEventListener('visibilitychange', wake);

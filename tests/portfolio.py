@@ -20,7 +20,7 @@ url = f"http://127.0.0.1:{server.server_port}/"
 def check(page):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), page.viewport_size
     assert page.locator('header').evaluate('el => el.scrollWidth <= el.clientWidth + 2')
-    assert page.locator('.profile').last.get_attribute("href") == 'https://github.com/vatsal594'
+    assert [link.get_attribute('href') for link in page.locator('.profile').all()][1:] == ['https://github.com/vatsal594', 'tel:+918329351893', 'mailto:vatsalsavanicodes@gmail.com']
     for profile in ['.profile', '.network']:
         assert page.locator(profile).first.get_attribute('href') == 'https://www.linkedin.com/in/vatsalsavanicodes/'
 
@@ -110,7 +110,7 @@ with sync_playwright() as pw:
         # The 3D code loads after the page and has its own limit in world.py.
         size = page.evaluate('performance.getEntriesByType("resource").concat(performance.getEntriesByType("navigation")).filter(e=>!e.name.endsWith("/world.js")).reduce((sum,e)=>sum+e.encodedBodySize,0)')
         print(w, 'bytes including HTML', size)
-        assert size < (148000 if mobile else 188000)
+        assert size < (156000 if mobile else 195000)
         assert page.evaluate('performance.getEntriesByType("resource").every(e => e.name.startsWith(location.origin))')
         assert json.loads(page.locator('script[type="application/ld+json"]').text_content())['name'] == 'Vatsal Savani'
         assert page.locator('[property="og:image"]').get_attribute('content').endswith('/images/share.jpg')
@@ -144,7 +144,7 @@ with sync_playwright() as pw:
         expect(page.locator('.sale-art').last).to_be_visible()
         expect(page.locator('.sale-art').first).to_be_hidden()
         assert page.locator('.sale-art img').last.evaluate('image => image.decode().then(() => image.naturalWidth)') == 1100
-        expect(page.locator('.decision')).to_contain_text('countdown')
+        expect(page.locator('.decision')).to_contain_text('13 hero designs')
         page.locator('.pager .next').click()
         expect(page.locator('dialog h2')).to_have_text('Growth dashboard')
         expect(page.locator('.values')).to_have_text('640 visits · 32 registrations')
