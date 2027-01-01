@@ -4,7 +4,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 
 [Live site](https://vatsal594.github.io/portfolio/) · [Source history](https://github.com/vatsal594/portfolio/commits/main) · [Published builds](https://github.com/vatsal594/portfolio/commits/gh-pages)
 
-**Latest update** · [Source 3a30a2d](https://github.com/vatsal594/portfolio/commit/3a30a2d) shipped in [Pages deployment f404af6](https://github.com/vatsal594/portfolio/actions/runs/53161011956). MediCare is listed under Selected work with a link to its code. Next, add its demo link when one is ready. See [DESIGN-NOTES.md](DESIGN-NOTES.md) and [CLAUDE-PLAN.md](CLAUDE-PLAN.md).
+**Latest update** · [Source dddc264](https://github.com/vatsal594/portfolio/commit/dddc264) shipped in [Pages deployment 7e27870](https://github.com/vatsal594/portfolio/actions/runs/53164377101). The lower half now has a bookable MediCare sample, a large About statement, a table tennis table and a desk ending. Next, add the MediCare demo link when one is ready. See [DESIGN-NOTES.md](DESIGN-NOTES.md) and [CLAUDE-PLAN.md](CLAUDE-PLAN.md).
 
 ## Phase 1 · Polish the experience
 
@@ -13,7 +13,7 @@ The goal is a portfolio that explains Vatsal’s work with partners, lets someon
 - [x] Add a guided 3D desk tour, night lighting, a playable table tennis rally, a theme reveal and layered project art.
 - [x] Show each project on the desk computer and open its case study from there.
 - [x] Prompt visitors to tap the computer, opening the projects in 3D in one step.
-- [x] Redesign the lower half: a bookable MediCare sample, a large About statement, a table tennis table for Beyond work and a desk ending. Page-weight limits rose to 172,000 bytes on phones and 266,000 on desktop. Built on `lower-page`, pending deployment.
+- [x] Redesign the lower half: a bookable MediCare sample, a large About statement, a table tennis table for Beyond work and a desk ending. Page-weight limits rose to 172,000 bytes on phones and 266,000 on desktop.
 - [x] List MediCare under Selected work with a link to its code. A working demo comes later.
 - [x] Improve section transitions and test keyboard, touch and reduced motion.
 - [ ] Verify on physical Android and iPhone devices. Browser emulation is tracked separately.
