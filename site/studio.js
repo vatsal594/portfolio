@@ -207,7 +207,11 @@ const statusLine = tools.querySelector('[role=status]');
 const tune = tools.querySelector('.tune');
 start.hidden = !(window.DecompressionStream && window.ResizeObserver && window.WebGLRenderingContext);
 tune.hidden = !window.AudioContext;
-tools.hidden = start.hidden && tune.hidden;
+tools.hidden = !modal.showModal && start.hidden && tune.hidden;
+
+const ask = tools.querySelector('.ask-me');
+ask.hidden = !modal.showModal;
+ask.onclick = () => import('./ask.js').then(screen => screen.open(ask)).catch(() => ask.hidden = true);
 
 // Synthesize one short dial sweep on request. Never start audio on navigation.
 tune.onclick = async () => {
