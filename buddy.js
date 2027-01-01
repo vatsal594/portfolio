@@ -8,6 +8,7 @@ style.textContent = `
 .buddy-face svg{display:block;width:100%;border-radius:10px;background:#2b2a29;fill:#ff894d}
 .buddy-note{position:absolute;right:0;bottom:calc(100% + 12px);width:min(250px,calc(100vw - 24px));padding:16px 18px 6px;border-radius:18px 18px 5px 18px;background:var(--panel);border:1px solid var(--edge);box-shadow:0 14px 34px -12px #1d153966;letter-spacing:-.02em}
 .buddy-note button{min-height:44px;color:var(--violet);font-size:14px;font-weight:720}
+.buddy-note button+button{margin-left:16px;color:var(--soft)}
 .buddy-away .goodbye .face{opacity:0}
 @media(max-width:660px){.buddy-face{width:66px;padding:6px 6px 12px;border-radius:14px}.buddy-face::after{bottom:5px}}
 @media print{.buddy{display:none}}
@@ -49,7 +50,7 @@ export function start() {
   const buddy = document.createElement('div');
   buddy.className = 'buddy';
   buddy.hidden = true;
-  buddy.innerHTML = '<div class="buddy-note" hidden><div role="status"></div><button>Hide me</button></div>'
+  buddy.innerHTML = '<div class="buddy-note" hidden><div role="status"></div><button class="buddy-ask">Ask me something</button><button class="buddy-hide">Hide me</button></div>'
     + '<button class="buddy-face" aria-label="Ask the computer for a tip" aria-expanded="false"><svg viewBox="-97 -68 194 136" aria-hidden="true">'
     + '<g class="buddy-gaze"><path class="buddy-eyes"/></g><path class="buddy-mouth"/></svg></button>';
   document.querySelector('main').after(buddy);
@@ -153,7 +154,11 @@ export function start() {
   buddy.onkeydown = e => {
     if (e.key === 'Escape' && !note.hidden) { close(); face.focus(); }
   };
-  note.querySelector('button').onclick = () => {
+  note.querySelector('.buddy-ask').onclick = () => {
+    close();
+    import('./ask.js').then(screen => screen.open(face)).catch(() => {});
+  };
+  note.querySelector('.buddy-hide').onclick = () => {
     gone = true;
     try { sessionStorage.setItem('studio-buddy', 'off'); } catch {}
     update();
