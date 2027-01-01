@@ -9,7 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { block, calm, clamp, pause, rounded, smooth, stage, studio, toy, tube } from './kit.js';
 import { darkroom, grainy, weathered } from './finish.js';
 
-const DECK = 1.15, WIDE = Math.PI * 2;
+const SHALLOW = new Color('#2fa39a'), DECK = 1.15, WIDE = Math.PI * 2;
 // hour, sky top, horizon, sea, light color, light strength, darkness, exposure
 const DAY = [
   [0, '#060a1c', '#1b2140', '#050b18', '#8fa6e8', .55, 1, 1.15], [5, '#0d1430', '#3a3658', '#0a1324', '#9aa8e6', .55, .92, 1.15],
@@ -172,15 +172,22 @@ const bus = mat => {
   for (const z of [-.24, .24]) parts.push([tube(.05, .03, .05, 12), '#fff7e0', [1.03, .36, z], [0, 0, Math.PI / 2]], [block(.02, .1, .07), '#7a1210', [-1.03, .4, z]]);
   return toy([...parts, ...wheels([-.64, .66], .3, .17, .19)], mat);
 };
-// A wooden harbor ferry with an awning and tire fenders.
-const ferry = (mat, hull) => {
-  const deck = new Shape([[-.9, -.26], [.45, -.28], [.98, 0], [.45, .28], [-.9, .26]].map(p => new Vector2(...p)));
-  const body = new ExtrudeGeometry(deck, {depth:.24, bevelSize:.05, bevelThickness:.05, bevelSegments:2}).rotateX(-Math.PI / 2);
-  const parts = [[body, hull, [0, .02, 0]], [block(1.5, .02, .46), '#8a6746', [-.12, .33, 0]], [block(1.3, .03, .62), '#d9d2c0', [-.2, .84, 0]], [block(1.32, .05, .02), '#b2402c', [-.2, .82, .31]], [block(1.32, .05, .02), '#b2402c', [-.2, .82, -.31]],
-    [block(.34, .3, .36), '#dcd5c4', [.3, .48, 0]], [block(.345, .12, .3), '#20303a', [.31, .55, 0]], [tube(.014, .62, .01, 6), '#5d4a36', [.66, .62, 0]], [block(.01, .1, .17), '#e07b28', [.66, .87, .09]]];
-  for (const x of [-.8, -.35, .1, .42]) for (const z of [-.27, .27]) parts.push([tube(.012, .5, .012, 5), '#6c5a44', [x, .58, z]]);
-  for (const x of [-.6, -.15, .3]) parts.push([tube(.07, .05, .07, 12), '#1a1a1b', [x, .17, .325], [Math.PI / 2, 0, 0]]);
-  return toy(parts, mat);
+// A Gateway ferry: white hull, painted stripe, striped awning, benches and a string of lanterns.
+const ferry = (paint, bulb, stripe) => {
+  const plan = (back, wide, nose) => new Shape([[-back, -wide], [nose * .45, -wide - .02], [nose, 0], [nose * .45, wide + .02], [-back, wide]].map(p => new Vector2(...p)));
+  const layer = (w, depth, color, y, grow = 1) => [new ExtrudeGeometry(plan(.92 * grow, w, 1.08 * grow), {depth, bevelSize:.03, bevelThickness:.03, bevelSegments:2}).rotateX(-Math.PI / 2), color, [0, y, 0]];
+  const parts = [layer(.24, .1, '#8f2f22', -.06, .96), layer(.27, .11, '#f2eee4', .07), layer(.285, .035, stripe, .2, 1.02), [block(1.5, .02, .48), '#a97c50', [-.12, .29, 0]],
+    [rounded(.36, .34, .4, .03, 1), '#f2eee4', [.34, .46, 0]], [block(.365, .13, .33), '#1d2c36', [.345, .53, 0]], [tube(.014, .66, .01, 6), '#e8e2d4', [.72, .6, 0]], [block(.01, .11, .19), '#f07a22', [.72, .88, .1]]];
+  for (let i = 0; i < 9; i++) parts.push([block(.15, .03, .68), i % 2 ? '#f6f1e6' : stripe, [-.83 + i * .15, .86, 0]], ...[-.34, .34].map(z => [block(.15, .06, .012), i % 2 ? '#f6f1e6' : stripe, [-.83 + i * .15, .825, z]]));
+  for (const x of [-.85, -.4, .05, .42]) for (const z of [-.29, .29]) parts.push([tube(.012, .54, .012, 5), '#e8e2d4', [x, .58, z]]);
+  for (const x of [-.7, -.42, -.14]) parts.push([block(.1, .08, .42), stripe, [x, .35, 0]]);
+  for (const x of [-.6, -.15, .3]) parts.push([tube(.065, .05, .065, 12), '#1a1a1b', [x, .14, .325], [Math.PI / 2, 0, 0]]);
+  const lamps = [];
+  for (let i = 0; i < 7; i++) lamps.push([[-.8 + i * .2, .765 - Math.sin(i / 6 * Math.PI) * .03, .35]]);
+  lamps.push([[.72, .96, 0], [1.3, 1.3, 1.3]], [[1.02, .25, 0], [.9, .9, .9]]);
+  const boat = new Group();
+  boat.add(toy(parts, paint), crowd(new SphereGeometry(.024, 8, 6), bulb, lamps, false));
+  return boat;
 };
 function softDot() {
   const c = document.createElement('canvas'), pen = c.getContext('2d');
@@ -214,20 +221,32 @@ function heavens(grain) {
         gl_FragColor = vec4(c, 1.);
       }`});
 }
-const SEA = {name:'Sea', uniforms:{color:{value:null}, tDiffuse:{value:null}, textureMatrix:{value:null}, grain:{value:null}, deep:{value:new Color()}, haze:{value:new Color()}, glow:{value:new Color()}, sun:{value:new Vector3()}, time:{value:0}},
-  vertexShader:'uniform mat4 textureMatrix; varying vec4 seen; varying vec3 at; void main() { seen = textureMatrix * vec4(position, 1.); at = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-  fragmentShader:`uniform sampler2D tDiffuse, grain; uniform vec3 color, deep, haze, glow, sun; uniform float time; varying vec4 seen; varying vec3 at;
+const SWELL = `float swell(vec2 p) { return (sin(p.x * .55 + p.y * 1.15 + time * .95) * .5 + sin(p.x * -.38 + p.y * 1.9 + time * 1.3) * .3 + sin(p.x * 1.3 + p.y * 2.7 + time * 1.7) * .2); }`;
+const SEA = {name:'Sea', uniforms:{color:{value:null}, tDiffuse:{value:null}, textureMatrix:{value:null}, grain:{value:null}, deep:{value:new Color()}, shallow:{value:new Color()}, haze:{value:new Color()}, glow:{value:new Color()}, sun:{value:new Vector3()}, time:{value:0}, foam:{value:1}},
+  vertexShader:`uniform mat4 textureMatrix; uniform float time; varying vec4 seen; varying vec3 at; varying float lift; ${SWELL}
+    void main() { vec3 p = position; vec2 w = (modelMatrix * vec4(p, 1.)).xz; lift = swell(w); p.z += lift * .12 * smoothstep(-6., -1., w.y);
+      seen = textureMatrix * vec4(position, 1.); at = (modelMatrix * vec4(p, 1.)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`,
+  fragmentShader:`uniform sampler2D tDiffuse, grain; uniform vec3 color, deep, shallow, haze, glow, sun; uniform float time, foam; varying vec4 seen; varying vec3 at; varying float lift; ${SWELL}
     void main() {
       vec2 p = at.xz * vec2(.55, 1.); vec3 look = cameraPosition - at; float far = length(look); look /= far;
       vec2 r = texture2D(grain, p * .13 + vec2(time * .012, time * .018)).rg + texture2D(grain, p * .31 - vec2(time * .02, -time * .011)).gr + texture2D(grain, p * .9 + vec2(-time * .03, time * .05)).bb * .5 - 1.25;
-      vec3 n = normalize(vec3(r.x * .2, 1., r.y * .2));
-      vec2 uv = seen.xy / seen.w + vec2(r.x * .035, r.y * .07);
+      float h = swell(at.xz); vec2 roll = vec2(swell(at.xz + vec2(.12, 0.)) - h, swell(at.xz + vec2(0., .12)) - h) / .12;
+      vec3 n = normalize(vec3(r.x * .2 - roll.x * .075, 1., r.y * .2 - roll.y * .075));
+      vec2 uv = seen.xy / seen.w + vec2(r.x * .035 + roll.x * .006, r.y * .06 + roll.y * .014);
       // Ripples stretch a reflection towards the viewer.
       vec3 mirror = texture2D(tDiffuse, uv).rgb * .4 + texture2D(tDiffuse, uv + vec2(0., .016)).rgb * .25 + texture2D(tDiffuse, uv - vec2(.002, .016)).rgb * .2 + texture2D(tDiffuse, uv + vec2(.003, .034)).rgb * .15;
-      float f = .08 + .92 * pow(1. - max(dot(look, n), 0.), 3.2);
-      vec3 c = mix(deep * (1. + r.x * .5), min(mirror, vec3(6.)), clamp(f * .92, 0., 1.));
+      float f = .06 + .94 * pow(1. - max(dot(look, n), 0.), 3.6);
+      // Deep color in the troughs, brighter sea green where light shines through a crest
+      float patch1 = texture2D(grain, p * .045 + time * .003).r;
+      vec3 body = mix(deep, shallow, clamp(.3 + h * .6 + (patch1 - .5) * .9 + r.x * .2, 0., 1.));
+      vec3 c = mix(body, min(mirror, vec3(6.)), clamp(f * .85, 0., 1.));
       c += glow * pow(max(dot(reflect(-look, n), sun), 0.), 420.) * .9;
-      gl_FragColor = vec4(mix(c, haze, smoothstep(30., 70., far) * .85), 1.);
+      // Foam on the crests and where the sea meets the rocks
+      float lace = texture2D(grain, p * .75 + vec2(time * .02, -time * .03)).b * .55 + texture2D(grain, p * 1.9 - time * .02).g * .45;
+      float crest = smoothstep(.42, .9, h + (patch1 - .5) * .5) * smoothstep(.5, .68, lace);
+      float shore = smoothstep(.55, 0., abs(at.z + 4.85 + h * .16 + (lace - .5) * .5)) * smoothstep(.36, .6, lace);
+      c = mix(c, (haze * .55 + .35) * foam, clamp(crest * .8 + shore * .75, 0., .8));
+      gl_FragColor = vec4(mix(c, haze, smoothstep(34., 74., far) * .8), 1.);
     }`};
 
 export async function mumbai(host, panel) {
@@ -322,7 +341,11 @@ export async function mumbai(host, panel) {
     scene.add(car);
     return {car, lights, speed:speed * way, hop:-9};
   });
-  const boats = [[ferry(timber, '#27476b'), .1, 1.3, .22], [ferry(timber, '#7d3127'), 5.6, -.45, -.16]].map(([b, x, z, speed]) => { b.position.set(x, 0, z); if (speed < 0) b.rotation.y = Math.PI; scene.add(b); return {b, x, speed}; });
+  // Boat paint picks up the glow of its own lanterns after dark.
+  const paintwork = weathered(grain, {wear:.3, scale:1.6, bump:.008, roughness:.5, ground:-.15, rise:.35, emissive:'#ffcf9a', emissiveIntensity:0}), wash = paintwork.onBeforeCompile;
+  paintwork.onBeforeCompile = s => { wash(s); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= diffuseColor.rgb;'); };
+  paintwork.customProgramCacheKey = () => 'boat';
+  const boats = [[ferry(paintwork, bulb, '#1f6fb2'), .9, 3.5, .2, 1.45], [ferry(paintwork, bulb, '#e2572b'), 6.6, .9, -.15, 1.3], [ferry(paintwork, bulb, '#1f9a7a'), -5.9, 5.3, .12, 1.25]].map(([b, x, z, speed, size]) => { b.position.set(x, 0, z); b.scale.setScalar(size); if (speed < 0) b.rotation.y = Math.PI; scene.add(b); return {b, x, speed}; });
   await pause();
 
   // Boids: each gull steers by its neighbors, which is what makes the flock look alive.
@@ -363,9 +386,9 @@ export async function mumbai(host, panel) {
   const mistLook = new PointsMaterial({map:dot, size:5.4, transparent:true, opacity:.1, depthWrite:false, fog:false}), mist = new Points(puffs, mistLook);
   mist.frustumCulled = false;
 
-  const sea = new Reflector(new PlaneGeometry(170, 90), {shader:SEA, textureWidth:512, textureHeight:256, clipBias:.002, multisample:0});
+  const sea = new Reflector(new PlaneGeometry(170, 120, small ? 110 : 190, small ? 90 : 150), {shader:SEA, textureWidth:512, textureHeight:256, clipBias:.002, multisample:0});
   sea.rotation.x = -Math.PI / 2;
-  sea.position.z = -30;
+  sea.position.z = -26;
   const water = sea.material.uniforms;
   water.grain.value = grain;
   // The reflection skips the details that ripples would hide anyway.
@@ -395,8 +418,8 @@ export async function mumbai(host, panel) {
     host.style.background = `linear-gradient(#${top.getHexString()}, #${low.getHexString()} 62%)`;
     const a = ((hour - 6 + 24) % 24) / 12.8 * Math.PI, m = ((hour - 18.6 + 24) % 24) / 11.6 * Math.PI, wide = Math.min(.37, camera.aspect * .15);
     const day = a < Math.PI, u = air.uniforms;
-    u.sun.value.set(-Math.cos(a) * wide, day ? .07 + Math.sin(a) * .2 : -.3, -1).normalize();
-    u.moon.value.set(-Math.cos(m) * wide, m < Math.PI ? .065 + Math.sin(m) * .035 : -.5, -1).normalize();
+    u.sun.value.set(-Math.cos(a) * wide, day ? .055 + Math.sin(a) * .2 : -.3, -1).normalize();
+    u.moon.value.set(-Math.cos(m) * wide, m < Math.PI ? .045 + Math.sin(m) * .025 : -.5, -1).normalize();
     u.high.value.copy(top); u.low.value.copy(low); u.glow.value.copy(tint); u.dark.value = dark;
     scene.fog.color.copy(low).lerp(top, .18);
     water.deep.value.copy(deep); water.haze.value.copy(low); water.glow.value.copy(tint).multiplyScalar(day ? 1 - dark * .6 : .25); water.sun.value.copy(day ? u.sun.value : u.moon.value);
@@ -411,9 +434,11 @@ export async function mumbai(host, panel) {
     fade.uniforms.power.value = lit; beam.uniforms.power.value = lit * .8;
     pool.opacity = lit * .5;
     uplight.intensity = lit * 7;
+    paintwork.emissiveIntensity = lit * .34;
+    water.shallow.value.copy(deep).lerp(SHALLOW, .5 * (1 - dark) + .1).lerp(tint, .1); water.foam.value = 1 - dark * .72;
     feather.color.set('#f4f3ee').multiplyScalar(.16 + (1 - dark) * .75);
     mistLook.color.copy(low).lerp(tint, .2); mistLook.opacity = .05 + .07 * Math.max(dark * .6, 1 - Math.abs(hour - 6.6) / 1.6);
-    const look = room.look, low2 = day ? Math.exp(-(((u.sun.value.y - .07) / .09) ** 2)) : 0;
+    const look = room.look, low2 = day ? Math.exp(-(((u.sun.value.y - .055) / .09) ** 2)) : 0;
     look.exposure.value = exposure; look.dark.value = dark; look.warm.value = low2; look.ray.value = low2 * .32; look.glow.value = .5 + dark * .2;
     night();
     // Take a new picture of the sky for reflections when the light has clearly changed.
@@ -459,7 +484,7 @@ export async function mumbai(host, panel) {
   host.addEventListener('click', () => { cars.forEach((c, i) => c.hop = time + i * .12); view.wake(); });
   view.fit = () => {
     const narrow = camera.aspect < 1.5;
-    view.far = narrow ? 31 : 23;
+    view.far = narrow ? 32 : 25;
     view.at = narrow ? -2.5 : 0;
   };
   const point = new Vector3();
@@ -488,7 +513,7 @@ export async function mumbai(host, panel) {
     if (!calm.matches) time += dt;
     lean.x += (lean.to - lean.x) * Math.min(1, dt * 4);
     camera.position.set(view.at + lean.x * 3.4, 4.7, view.far);
-    camera.lookAt(view.at + lean.x * .6, camera.aspect < 1.5 ? 2 : 2.75, -2);
+    camera.lookAt(view.at + lean.x * .6, camera.aspect < 1.5 ? 1.5 : 1.75, -2);
     camera.updateMatrixWorld();
     dome.position.copy(camera.position);
     paint(hour, time);
@@ -503,8 +528,9 @@ export async function mumbai(host, panel) {
       c.car.rotation.z = t > 0 && t < 1 ? Math.sin(t * Math.PI * 2) * .16 : 0;
     }
     boats.forEach(({b, x, speed}, i) => {
-      b.position.set(x + Math.sin(time * speed + i) * .9, -.03 + Math.sin(time * 1.4 + i * 2) * .035, b.position.z);
-      b.rotation.z = Math.sin(time * 1.2 + i) * .035;
+      b.position.set(x + Math.sin(time * speed + i) * .9, .02 + Math.sin(time * 1.1 + i * 2) * .06, b.position.z);
+      b.rotation.z = Math.sin(time * .95 + i) * .05;
+      b.rotation.x = Math.sin(time * .8 + i * 1.7) * .04;
     });
     return true;
   };
